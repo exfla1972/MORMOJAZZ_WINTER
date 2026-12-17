@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORMOJAZZ WINTER — Зимняя подлёдная рыбалка и мормышинг</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #0d1522;
+      --ice: #48bed6;
+      --ice-dark: #2596b0;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(72, 190, 214, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--ice);
+      color: var(--bg);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Прогресс-бар скролла сверху */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ice), var(--amber));
+      z-index: 9999;
+      box-shadow: 0 0 12px rgba(72, 190, 214, 0.85);
+      transition: width 0.08s linear;
+    }
+
+    /* Снегопад на фоне */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Навигация */
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .brand-fallback {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .brand-fallback .ice-word { color: var(--ice); }
+    .brand-fallback .winter-badge {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 22px;
+    }
+
+    @media (min-width: 820px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ice);
+    }
+
+    /* Парение логотипа */
+    .drop-glow-logo {
+      filter: drop-shadow(0 0 18px rgba(72, 190, 214, 0.45));
+      animation: floatLogo 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 18px rgba(72, 190, 214, 0.45));
+      }
+      50% {
+        transform: translateY(-10px) scale(1.03);
+        filter: drop-shadow(0 0 30px rgba(72, 190, 214, 0.72));
+      }
+    }
+
+    /* Карточки */
+    .glass-card {
+      background: rgba(13, 21, 34, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(72, 190, 214, 0.62);
+      box-shadow: 0 14px 34px -8px rgba(72, 190, 214, 0.24);
+    }
+
+    /* Неоновая кнопка */
+    .neon-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 14px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--ice) 0%, var(--ice-dark) 100%);
+      box-shadow: 0 0 24px rgba(72, 190, 214, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .neon-btn.small-btn {
+      padding: 9px 16px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    .neon-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      35%, 100% { left: 150%; }
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 38px rgba(72, 190, 214, 0.72);
+    }
+
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 14px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(72, 190, 214, 0.12);
+      border-color: rgba(72, 190, 214, 0.5);
+    }
+
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    section.page-section {
+      padding: 64px 0;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 68px;
+      text-align: center;
+    }
+
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(72, 190, 214, 0.12);
+      border: 1px solid rgba(72, 190, 214, 0.35);
+      color: var(--ice);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ice);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+
+    .hero-logo {
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      margin: 0 auto 24px;
+      display: block;
+    }
+
+    .hero-title {
+      margin: 0 auto;
+      max-width: 920px;
+      font-size: clamp(32px, 5vw, 60px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(90deg, var(--ice), #cffafe, var(--amber));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 22px auto 0;
+      max-width: 720px;
+      color: #cbd5e1;
+      font-size: clamp(15px, 1.8vw, 18px);
+    }
+
+    .cta-row {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .stats-grid {
+      margin: 48px auto 0;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Заголовки секций */
+    .eyebrow {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ice);
+    }
+
+    .eyebrow.amber {
+      color: var(--amber);
+    }
+
+    .section-title {
+      margin: 8px 0 0;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 900;
+      line-height: 1.18;
+      color: #fff;
+    }
+
+    .section-head-center {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+      background: rgba(72, 190, 214, 0.14);
+    }
+
+    .icon-box.amber {
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    /* Табы методов */
+    .methods-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--ice);
+      color: var(--bg);
+      border-color: var(--ice);
+      font-weight: 700;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.25; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-animate {
+      animation: fadeSlide 0.35s ease forwards;
+    }
+
+    .tips-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .tips-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tip-item {
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(7, 11, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    /* Эхолот и калькулятор */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .split-layout.sonar-split {
+        grid-template-columns: 5fr 7fr;
+      }
+      .split-layout.equal-split {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: rgba(72, 190, 214, 0.24);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ice);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 12px rgba(72, 190, 214, 0.9);
+      cursor: pointer;
+    }
+
+    select.mj-select {
+      background: var(--bg);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    select.mj-select.full {
+      width: 100%;
+      padding: 11px 14px;
+    }
+
+    #sonar-canvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+      border-radius: 16px;
+      background: #04080f;
+    }
+
+    .status-box {
+      border-radius: 18px;
+      padding: 32px 24px;
+      background: rgba(7, 11, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-title {
+      margin: 14px 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Конструктор и DIY */
+    .tackle-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 960px) {
+      .tackle-layout {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .diy-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .diy-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .build-output {
+      margin-top: 20px;
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(72, 190, 214, 0.11);
+      border: 1px solid rgba(72, 190, 214, 0.35);
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    /* Галерея */
+    .gallery-thumb {
+      height: 210px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .thumb-catch { background: linear-gradient(135deg, #0d2233, #070b12); }
+    .thumb-tackle { background: linear-gradient(135deg, #2a1f0d, #070b12); }
+    .thumb-nature { background: linear-gradient(135deg, #102a38, #070b12); }
+
+    /* Лайтбокс */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(6px);
+    }
+
+    #lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .lightbox-close:hover {
+      background: var(--ice);
+      color: var(--bg);
+    }
+
+    footer.site-footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: #05080d;
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+  <canvas id="snow-canvas"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-link">
+        <img
+          src="LOGO_MORMOJAZZ_3.png"
+          alt="MORMOJAZZ"
+          style="height: 44px; width: auto; object-fit: contain;"
+          class="drop-glow-logo"
+          onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='inline-flex';"
+        />
+        <span id="header-logo-fallback" class="brand-fallback">
+          <span class="ice-word">MORMO</span><span>JAZZ</span>
+          <span class="winter-badge">WINTER</span>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#benefits">О рыбалке</a>
+        <a href="#methods">Методы</a>
+        <a href="#sonar">Эхолот</a>
+        <a href="#safety">Безопасность</a>
+        <a href="#charts">Графики</a>
+        <a href="#tackle">Снасти</a>
+        <a href="#gallery">Галерея</a>
+      </nav>
+
+      <a href="https://t.me/+NxYpenMZe541NjUy" target="_blank" rel="noopener noreferrer" class="neon-btn small-btn">
+        <span>Telegram</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="season-pill">
+          <span class="pulse-dot"></span>
+          <span>Зимний сезон 2026 / 2027 открыт</span>
+        </div>
+
+        <img
+          src="LOGO_MORMOJAZZ_3.png"
+          alt="MORMOJAZZ WINTER"
+          class="hero-logo drop-glow-logo"
+          onerror="this.style.display='none'; document.getElementById('hero-logo-fallback').style.display='block';"
+        />
+        <div id="hero-logo-fallback" style="display: none; margin-bottom: 24px;">
+          <div style="font-size: 56px; font-weight: 900; line-height: 1;">
+            <span style="color: var(--ice);">MORMO</span><span>JAZZ</span>
+          </div>
+          <div style="margin-top: 8px; display: inline-block; padding: 4px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.16); color: var(--amber); font-weight: 700; font-size: 13px;" class="mono">
+            WINTER EDITION
+          </div>
+        </div>
+
+        <h1 class="hero-title">
+          Спиннинг спит до весны?
+          <span class="hero-gradient">Джаз продолжается подо льдом.</span>
+        </h1>
+
+        <p class="hero-sub">
+          Сообщество <strong style="color: #fff;">MORMOJAZZ</strong> выходит на первый лёд. Интерактивный гид по подлёдной ловле на мормышку: методы, живой эхолот, расчёт безопасности льда, графики клёва и самодельные приманки.
+        </p>
+
+        <div class="cta-row">
+          <a href="https://t.me/+NxYpenMZe541NjUy" target="_blank" rel="noopener noreferrer" class="neon-btn">
+            <span>Вступить в MORMOJAZZ в Telegram</span>
+          </a>
+          <button id="copy-tg-btn" type="button" class="ghost-btn">
+            <span id="copy-tg-text">Скопировать ссылку</span>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="glass-card">
+            <div class="stat-val mono" style="color: var(--ice);">0.15 г</div>
+            <div class="stat-lbl">Мин. вес мормышки</div>
+          </div>
+          <div class="glass-card">
+            <div class="stat-val mono" style="color: var(--amber);">7+ см</div>
+            <div class="stat-lbl">Безопасный лёд</div>
+          </div>
+          <div class="glass-card">
+            <div class="stat-val mono" style="color: var(--ice);">24/7</div>
+            <div class="stat-lbl">Общение в чате</div>
+          </div>
+          <div class="glass-card">
+            <div class="stat-val mono" style="color: #fff;">100%</div>
+            <div class="stat-lbl">Атмосфера джаза</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Польза зимней рыбалки -->
+    <section id="benefits" class="page-section">
+      <div class="container">
+        <div class="section-head-center">
+          <span class="eyebrow mono">Зачем выходить на лёд</span>
+          <h2 class="section-title">Что такое подлёдная рыбалка и в чём её польза</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="glass-card">
+            <div class="icon-box">🫁</div>
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Кислород и перезагрузка</h3>
+            <p style="margin: 0; font-size: 14px; color: var(--muted);">
+              Морозный воздух, ходьба по водоёму и бурение лунок работают лучше любой кардио-тренировки и полностью снимают рабочий стресс.
+            </p>
+          </div>
+          <div class="glass-card">
+            <div class="icon-box amber">🎯</div>
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Ювелирный контроль проводки</h3>
+            <p style="margin: 0; font-size: 14px; color: var(--muted);">
+              Тот же азарт, что в летнем мормышинге, только снасть ещё деликатнее: каждое дрожание кивка передаётся прямо в пальцы.
+            </p>
+          </div>
+          <div class="glass-card">
+            <div class="icon-box">🧊</div>
+            <h3 style="margin: 0 0 8px; font-size: 18px;">Доступ к закрытым точкам</h3>
+            <p style="margin: 0; font-size: 14px; color: var(--muted);">
+              Лёд открывает бровки, коряжники и русловые ямы, куда летом не добраться без лодки.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Методы ловли -->
+    <section id="methods" class="page-section">
+      <div class="container">
+        <div class="methods-top">
+          <div>
+            <span class="eyebrow amber mono">Техника и проводки</span>
+            <h2 class="section-title">Методы зимней ловли</h2>
+          </div>
+          <div class="tabs-bar" id="method-tabs">
+            <button type="button" data-tab="mormyshka" class="tab-btn active">Мормышка (насадка)</button>
+            <button type="button" data-tab="beznasadka" class="tab-btn">Безмотылка</button>
+            <button type="button" data-tab="balancer" class="tab-btn">Блесна и балансир</button>
+            <button type="button" data-tab="zherlitsa" class="tab-btn">Зимний спиннинг</button>
+          </div>
+        </div>
+
+        <div id="method-content" class="glass-card tab-animate"></div>
+      </div>
+    </section>
+
+    <!-- Симулятор эхолота -->
+    <section id="sonar" class="page-section">
+      <div class="container">
+        <div class="split-layout sonar-split">
+          <div>
+            <span class="eyebrow mono">Современный поиск рыбы</span>
+            <h2 class="section-title">Симулятор эхолота</h2>
+            <p style="margin-top: 14px; color: var(--muted); font-size: 14px;">
+              Компактные эхолоты, подводные камеры и GPS-карты глубин помогают находить стаи окуня и плотвы за минуты. Покрути ползунки, чтобы изменить глубину и плотность рыбы.
+            </p>
+
+            <div class="glass-card" style="margin-top: 20px;">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Глубина в точке</span>
+                  <span id="sonar-depth-val" class="mono" style="color: var(--ice);">4.5 м</span>
+                </div>
+                <input id="sonar-depth" type="range" min="1.5" max="12" step="0.5" value="4.5" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Плотность стаи рыбы</span>
+                  <span id="sonar-fish-val" class="mono" style="color: var(--amber);">Средняя</span>
+                </div>
+                <input id="sonar-fish" type="range" min="1" max="10" step="1" value="5" />
+              </div>
+
+              <div class="control-label" style="margin-bottom: 0;">
+                <span>Режим экрана</span>
+                <button id="sonar-toggle" type="button" class="tab-btn active" style="padding: 6px 12px; font-size: 12px;">
+                  Пауза / Старт
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: var(--muted);" class="mono">
+              <span>PRACTICE / SONAR LIVE</span>
+              <span style="color: var(--ice);">TEMP: -4°C</span>
+            </div>
+            <canvas id="sonar-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Калькулятор безопасности льда -->
+    <section id="safety" class="page-section">
+      <div class="container">
+        <div class="glass-card" style="padding: 32px;">
+          <div class="split-layout equal-split">
+            <div>
+              <span class="eyebrow amber mono">Безопасность превыше всего</span>
+              <h2 class="section-title">Калькулятор толщины льда</h2>
+              <p style="margin-top: 10px; color: var(--muted); font-size: 14px;">
+                Перед выходом всегда проверяй лёд пешнёй и бери с собой спасалки.
+              </p>
+
+              <div style="margin-top: 22px;">
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Толщина льда</span>
+                    <span id="ice-thick-val" class="mono" style="color: var(--ice);">10 см</span>
+                  </div>
+                  <input id="ice-thick" type="range" min="2" max="25" value="10" />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Вес рыболова (со снастями)</span>
+                    <span id="ice-weight-val" class="mono" style="color: var(--ice);">85 кг</span>
+                  </div>
+                  <input id="ice-weight" type="range" min="50" max="140" value="85" />
+                </div>
+
+                <div class="control-label" style="margin-bottom: 0;">
+                  <span>Тип льда</span>
+                  <select id="ice-type" class="mj-select">
+                    <option value="1">Прозрачный монолит</option>
+                    <option value="0.7">Матовый / с пузырьками</option>
+                    <option value="0.5">Ноздреватый / весенний</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="status-box">
+              <div id="ice-status-badge" class="status-badge"></div>
+              <div id="ice-status-title" class="status-title"></div>
+              <p id="ice-status-desc" style="margin: 0 auto; max-width: 360px; color: var(--muted); font-size: 14px;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Графики активности -->
+    <section id="charts" class="page-section">
+      <div class="container">
+        <div class="section-head-center">
+          <span class="eyebrow mono">Аналитика клёва</span>
+          <h2 class="section-title">Графики активности по месяцам и времени суток</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3 style="margin: 0 0 14px; font-size: 16px;">Сезонная активность рыбы</h3>
+            <div class="chart-box">
+              <canvas id="seasonChart"></canvas>
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin: 0 0 14px; font-size: 16px;">Интенсивность клёва в течение дня</h3>
+            <div class="chart-box">
+              <canvas id="dayChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Конструктор снасти и DIY -->
+    <section id="tackle" class="page-section">
+      <div class="container">
+        <div style="margin-bottom: 28px;">
+          <span class="eyebrow amber mono">Мастерская MORMOJAZZ</span>
+          <h2 class="section-title">Собери свою идеальную зимнюю снасть</h2>
+        </div>
+
+        <div class="tackle-layout">
+          <div class="glass-card">
+            <h3 style="margin: 0 0 16px; font-size: 18px;">Конструктор комплекта</h3>
+
+            <div class="control-group">
+              <label for="build-target" style="display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px;">Целевая рыба</label>
+              <select id="build-target" class="mj-select full">
+                <option value="perch">Окунь (спортивный / горбач)</option>
+                <option value="roach">Плотва и лещ</option>
+                <option value="pike">Щука и судак (активный поиск)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="build-line" style="display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px;">Толщина лески</label>
+              <select id="build-line" class="mj-select full">
+                <option value="0.06">0.06 мм (ультра-деликатная)</option>
+                <option value="0.08" selected>0.08 мм (универсальная)</option>
+                <option value="0.12">0.12 мм (для крупной рыбы / глубины)</option>
+              </select>
+            </div>
+
+            <div class="control-group" style="margin-bottom: 0;">
+              <label for="build-lure" style="display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px;">Материал мормышки</label>
+              <select id="build-lure" class="mj-select full">
+                <option value="tungsten">Вольфрам (быстро тонет)</option>
+                <option value="lead">Свинец / олово (плавная игра)</option>
+                <option value="brass">Латунь / гвоздешарик</option>
+              </select>
+            </div>
+
+            <div id="build-result" class="build-output"></div>
+          </div>
+
+          <div class="diy-grid">
+            <div class="glass-card">
+              <div class="mono" style="font-size: 12px; color: var(--ice);">DIY #01</div>
+              <h4 style="margin: 8px 0; font-size: 16px;">Латунный гвоздешарик</h4>
+              <p style="margin: 0; font-size: 13px; color: var(--muted);">
+                Вольфрамовый или латунный столбик с бусиной «сырный кубик». Работает по пассивному окуню без насадки даже в глухозимье.
+              </p>
+            </div>
+            <div class="glass-card">
+              <div class="mono" style="font-size: 12px; color: var(--amber);">DIY #02</div>
+              <h4 style="margin: 8px 0; font-size: 16px;">Лавсановый кивок из бутылки</h4>
+              <p style="margin: 0; font-size: 13px; color: var(--muted);">
+                Подгоняется под конкретный вес мормышки за 10 минут наждачкой: изгиб 30–40° даёт чёткую высокочастотную игру.
+              </p>
+            </div>
+            <div class="glass-card">
+              <div class="mono" style="font-size: 12px; color: var(--ice);">СОВЕТ БЫВАЛЫХ</div>
+              <h4 style="margin: 8px 0; font-size: 16px;">Не сиди на одной лунке</h4>
+              <p style="margin: 0; font-size: 13px; color: var(--muted);">
+                Сверли серию из 5–7 лунок с шагом 10 метров от берега к глубине и облавливай каждую не дольше 5 минут.
+              </p>
+            </div>
+            <div class="glass-card">
+              <div class="mono" style="font-size: 12px; color: var(--amber);">СОВЕТ БЫВАЛЫХ</div>
+              <h4 style="margin: 8px 0; font-size: 16px;">Меняй горизонт</h4>
+              <p style="margin: 0; font-size: 13px; color: var(--muted);">
+                Если у дна тишина — проверь полводы и слой в метре подо льдом: активная рыба часто стоит выше дна.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Галерея -->
+    <section id="gallery" class="page-section">
+      <div class="container">
+        <div class="methods-top">
+          <div>
+            <span class="eyebrow mono">Фотоархив сообщества</span>
+            <h2 class="section-title">Галерея MORMOJAZZ WINTER</h2>
+          </div>
+          <div class="tabs-bar" id="gallery-filters">
+            <button type="button" data-filter="all" class="filter-btn tab-btn active">Все</button>
+            <button type="button" data-filter="catch" class="filter-btn tab-btn">Уловы</button>
+            <button type="button" data-filter="tackle" class="filter-btn tab-btn">Снасти</button>
+            <button type="button" data-filter="nature" class="filter-btn tab-btn">Природа</button>
+          </div>
+        </div>
+
+        <div class="grid-3" id="gallery-grid">
+          <div data-cat="catch" class="gallery-item glass-card">
+            <div class="gallery-thumb thumb-catch">🐟</div>
+            <div style="font-size: 15px; font-weight: 700;">Первый окунь сезона</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Уловы • Нажмите для просмотра</div>
+          </div>
+          <div data-cat="tackle" class="gallery-item glass-card">
+            <div class="gallery-thumb thumb-tackle">🪝</div>
+            <div style="font-size: 15px; font-weight: 700;">Набор вольфрамовых мормышек</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Снасти • Нажмите для просмотра</div>
+          </div>
+          <div data-cat="nature" class="gallery-item glass-card">
+            <div class="gallery-thumb thumb-nature">❄️</div>
+            <div style="font-size: 15px; font-weight: 700;">Рассвет на первом льду</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Природа • Нажмите для просмотра</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Финальный CTA -->
+    <section class="page-section" style="padding-bottom: 92px;">
+      <div class="container" style="max-width: 960px;">
+        <div class="glass-card" style="padding: 44px 24px; text-align: center; border-color: rgba(72, 190, 214, 0.36);">
+          <img
+            src="LOGO_MORMOJAZZ_3.png"
+            alt="MORMOJAZZ"
+            style="height: 76px; width: auto; object-fit: contain; margin: 0 auto 18px; display: block;"
+            class="drop-glow-logo"
+            onerror="this.style.display='none';"
+          />
+          <h2 class="section-title">Готов поймать свой зимний джаз?</h2>
+          <p style="margin: 14px auto 26px; max-width: 580px; color: #cbd5e1; font-size: 15px;">
+            Присоединяйся к нашему Telegram-сообществу: делимся отчётами с водоёмов, рабочими мормышками, схемами проводок и собираемся на совместные выезды.
+          </p>
+          <a href="https://t.me/+NxYpenMZe541NjUy" target="_blank" rel="noopener noreferrer" class="neon-btn">
+            <span>Вступить в MORMOJAZZ в Telegram</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p style="margin: 0;">© 2026 MORMOJAZZ WINTER. Создано для единомышленников.</p>
+  </footer>
+
+  <!-- Лайтбокс -->
+  <div id="lightbox">
+    <button id="lightbox-close" type="button" class="lightbox-close">Закрыть ✕</button>
+    <div id="lightbox-content" class="glass-card" style="max-width: 520px; width: 100%; text-align: center;"></div>
+  </div>
+
+  <script>
+    // Полоса прогресса скролла
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+      document.getElementById('scroll-progress').style.width = scrolled + '%';
+    });
+
+    // 3D-наклон карточек при наведении мыши
+    document.querySelectorAll('.glass-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -4;
+        const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 4;
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // 1. Снегопад с реакцией на курсор
+    try {
+      const snowCanvas = document.getElementById('snow-canvas');
+      const sCtx = snowCanvas.getContext('2d');
+      let flakes = [];
+      const pointer = { x: -9999, y: -9999 };
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeSnow);
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      });
+      resizeSnow();
+
+      for (let i = 0; i < 70; i++) {
+        flakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.5 + 0.8,
+          d: Math.random() * 1.2 + 0.4,
+        });
+      }
+
+      function drawSnow() {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        sCtx.fillStyle = 'rgba(200, 240, 255, 0.55)';
+        sCtx.beginPath();
+        flakes.forEach(f => {
+          sCtx.moveTo(f.x, f.y);
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        });
+        sCtx.fill();
+
+        flakes.forEach(f => {
+          const dx = f.x - pointer.x;
+          const dy = f.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 95 && dist > 0) {
+            f.x += (dx / dist) * 1.8;
+            f.y += (dy / dist) * 1.2;
+          }
+          f.y += f.d;
+          f.x += Math.sin(f.y * 0.01) * 0.4;
+          if (f.y > snowCanvas.height) {
+            f.y = -5;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x < -10) f.x = snowCanvas.width + 10;
+          if (f.x > snowCanvas.width + 10) f.x = -10;
+        });
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    } catch (e) {}
+
+    // 2. Копирование ссылки TG
+    const copyBtn = document.getElementById('copy-tg-btn');
+    const copyText = document.getElementById('copy-tg-text');
+    copyBtn.addEventListener('click', () => {
+      const url = 'https://t.me/+NxYpenMZe541NjUy';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          copyText.textContent = 'Ссылка скопирована ✓';
+          setTimeout(() => { copyText.textContent = 'Скопировать ссылку'; }, 2000);
+        }).catch(() => {
+          prompt('Скопируйте ссылку на Telegram-группу:', url);
+        });
+      } else {
+        prompt('Скопируйте ссылку на Telegram-группу:', url);
+      }
+    });
+
+    // 3. Табы методов ловли
+    const methodsData = {
+      mormyshka: {
+        title: 'Ловля на мормышку с насадкой',
+        desc: 'Классика, которая прощает ошибки и ловит любую рыбу от уклейки до леща. На крючок подсаживается мотыль, опарыш или их комбинация.',
+        tips: ['Игра с малой амплитудой и частыми паузами', 'Леска 0.06–0.10 мм для естественной подачи', 'Обязательный прикорм кормовым мотылём в лунку'],
+      },
+      beznasadka: {
+        title: 'Безмотылка (чёртик, коза, гвоздешарик)',
+        desc: 'Зимний джаз в чистом виде! Рыба атакует саму приманку и бусину за счёт правильной частоты колебаний и скорости подъёма.',
+        tips: ['Высокочастотный подъём с постепенным ускорением', 'Обязательная контрольная подсечка при малейшем сбое кивка', 'Активный поиск рыбы по площадям'],
+      },
+      balancer: {
+        title: 'Блесна и балансир',
+        desc: 'Выбор для тех, кто хочет отсечь мелочь и поохотиться за крупным окунем, щукой или судаком.',
+        tips: ['Взмах 20–30 см и пауза до 5–7 секунд', 'Проверяй горизонт от дна до полводы', 'Меняй лунку после 10–15 пустых взмахов'],
+      },
+      zherlitsa: {
+        title: 'Зимний спиннинг (незамерзающие участки)',
+        desc: 'Когда лёд ещё не встал или есть тёплые сбросы, микроджиг и мормышинг работают круглый год.',
+        tips: ['Обработка шнура силиконовым спреем', 'Используй тёплые перчатки-митенки', 'Максимально медленные волочения по дну'],
+      },
+    };
+    const methodContent = document.getElementById('method-content');
+    function renderMethod(key) {
+      const m = methodsData[key];
+      methodContent.innerHTML = `
+        <h3 style="margin: 0; font-size: 22px;">${m.title}</h3>
+        <p style="margin: 12px 0 0; max-width: 780px; color: #cbd5e1; font-size: 14px;">${m.desc}</p>
+        <div class="tips-grid">
+          ${m.tips.map(t => `<div class="tip-item"><span style="color: var(--ice); margin-right: 6px;">▸</span>${t}</div>`).join('')}
+        </div>
+      `;
+    }
+    renderMethod('mormyshka');
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMethod(btn.dataset.tab);
+        methodContent.classList.remove('tab-animate');
+        void methodContent.offsetWidth;
+        methodContent.classList.add('tab-animate');
+      });
+    });
+
+    // 4. Симулятор эхолота
+    try {
+      const sonarCanvas = document.getElementById('sonar-canvas');
+      const snCtx = sonarCanvas.getContext('2d');
+      const depthSlider = document.getElementById('sonar-depth');
+      const fishSlider = document.getElementById('sonar-fish');
+      const sonarToggle = document.getElementById('sonar-toggle');
+      let sonarRunning = true;
+      let sonarOffset = 0;
+
+      function resizeSonar() {
+        sonarCanvas.width = sonarCanvas.clientWidth || 600;
+        sonarCanvas.height = sonarCanvas.clientHeight || 290;
+      }
+      window.addEventListener('resize', resizeSonar);
+      resizeSonar();
+
+      sonarToggle.addEventListener('click', () => { sonarRunning = !sonarRunning; });
+      depthSlider.addEventListener('input', () => {
+        document.getElementById('sonar-depth-val').textContent = `${depthSlider.value} м`;
+      });
+      fishSlider.addEventListener('input', () => {
+        const v = Number(fishSlider.value);
+        document.getElementById('sonar-fish-val').textContent = v <= 3 ? 'Малая' : v <= 7 ? 'Средняя' : 'Высокая';
+      });
+
+      function drawSonar() {
+        if (sonarRunning) sonarOffset += 1.5;
+        const w = sonarCanvas.width;
+        const h = sonarCanvas.height;
+        const depth = Number(depthSlider.value);
+        const fishCount = Number(fishSlider.value) * 2;
+
+        snCtx.fillStyle = '#04080f';
+        snCtx.fillRect(0, 0, w, h);
+
+        snCtx.strokeStyle = 'rgba(72, 190, 214, 0.12)';
+        snCtx.lineWidth = 1;
+        for (let i = 1; i <= 4; i++) {
+          const y = (h / 5) * i;
+          snCtx.beginPath();
+          snCtx.moveTo(0, y);
+          snCtx.lineTo(w, y);
+          snCtx.stroke();
+          snCtx.fillStyle = '#64748b';
+          snCtx.font = '11px JetBrains Mono';
+          snCtx.fillText(((depth / 5) * i).toFixed(1) + 'm', 8, y - 4);
+        }
+
+        snCtx.beginPath();
+        snCtx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 6) {
+          const y = h - 38 + Math.sin((x + sonarOffset) * 0.025) * 14 + Math.cos((x + sonarOffset) * 0.01) * 10;
+          snCtx.lineTo(x, y);
+        }
+        snCtx.lineTo(w, h);
+        snCtx.closePath();
+        snCtx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+        snCtx.fill();
+        snCtx.strokeStyle = '#f59e0b';
+        snCtx.lineWidth = 2.5;
+        snCtx.stroke();
+
+        for (let i = 0; i < fishCount; i++) {
+          const fx = ((i * 97 - sonarOffset * 1.4) % (w + 60) + (w + 60)) % (w + 60) - 30;
+          const fy = h * 0.25 + ((i * 53) % (h * 0.5));
+          snCtx.beginPath();
+          snCtx.arc(fx, fy, 10 + (i % 6), Math.PI * 1.15, Math.PI * 1.85);
+          snCtx.strokeStyle = i % 3 === 0 ? '#f59e0b' : '#48bed6';
+          snCtx.lineWidth = 2.5;
+          snCtx.stroke();
+        }
+        requestAnimationFrame(drawSonar);
+      }
+      drawSonar();
+    } catch (e) {}
+
+    // 5. Калькулятор безопасности льда
+    const iceThick = document.getElementById('ice-thick');
+    const iceWeight = document.getElementById('ice-weight');
+    const iceType = document.getElementById('ice-type');
+    function updateIce() {
+      const t = Number(iceThick.value);
+      const w = Number(iceWeight.value);
+      const k = Number(iceType.value);
+      document.getElementById('ice-thick-val').textContent = `${t} см`;
+      document.getElementById('ice-weight-val').textContent = `${w} кг`;
+      const effective = t * k;
+      const needed = 7 + (w - 75) * 0.04;
+      const badge = document.getElementById('ice-status-badge');
+      const title = document.getElementById('ice-status-title');
+      const desc = document.getElementById('ice-status-desc');
+      if (effective < needed * 0.85) {
+        badge.style.background = 'rgba(239, 68, 68, 0.2)';
+        badge.style.color = '#f87171';
+        badge.textContent = 'Опасно';
+        title.textContent = 'Выход запрещён';
+        desc.textContent = 'Эффективная прочность ниже безопасной нормы. Дождитесь морозов и проверяйте лёд пешнёй.';
+      } else if (effective < needed * 1.2) {
+        badge.style.background = 'rgba(245, 158, 11, 0.2)';
+        badge.style.color = '#f59e0b';
+        badge.textContent = 'Осторожно';
+        title.textContent = 'Только по одному';
+        desc.textContent = 'Держите дистанцию, используйте спасалки и обходите места с течением и камышом.';
+      } else {
+        badge.style.background = 'rgba(72, 190, 214, 0.2)';
+        badge.style.color = '#48bed6';
+        badge.textContent = 'Надёжно';
+        title.textContent = 'Лёд безопасен';
+        desc.textContent = 'Толщина позволяет уверенно перемещаться и искать активную рыбу по всему водоёму.';
+      }
+    }
+    [iceThick, iceWeight, iceType].forEach(el => el.addEventListener('input', updateIce));
+    updateIce();
+
+    // 6. Графики Chart.js
+    try {
+      if (typeof Chart !== 'undefined') {
+        new Chart(document.getElementById('seasonChart'), {
+          type: 'line',
+          data: {
+            labels: ['Ноя', 'Дек', 'Янв', 'Фев', 'Мар'],
+            datasets: [
+              { label: 'Окунь', data: [80, 95, 45, 50, 90], borderColor: '#48bed6', backgroundColor: 'rgba(72,190,214,0.15)', tension: 0.4, fill: true },
+              { label: 'Плотва', data: [55, 70, 60, 75, 95], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', tension: 0.4, fill: true },
+              { label: 'Щука', data: [75, 85, 40, 55, 80], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', tension: 0.4, fill: false },
+              { label: 'Лещ', data: [45, 65, 50, 70, 85], borderColor: '#c084fc', backgroundColor: 'rgba(192,132,252,0.1)', tension: 0.4, fill: false },
+            ],
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } },
+        });
+
+        new Chart(document.getElementById('dayChart'), {
+          type: 'bar',
+          data: {
+            labels: ['07:00', '09:00', '11:00', '13:00', '15:00', '17:00'],
+            datasets: [
+              { label: 'Активность клёва (%)', data: [65, 95, 75, 40, 60, 80], backgroundColor: 'rgba(72,190,214,0.7)', borderRadius: 8 },
+            ],
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' }, max: 100 } } },
+        });
+      }
+    } catch (e) {}
+
+    // 7. Конструктор снасти
+    const bTarget = document.getElementById('build-target');
+    const bLine = document.getElementById('build-line');
+    const bLure = document.getElementById('build-lure');
+    function updateBuild() {
+      const targetText = bTarget.options[bTarget.selectedIndex].text;
+      document.getElementById('build-result').innerHTML = `
+        <strong style="color: var(--ice);">Рекомендация:</strong> для объекта «${targetText}» с леской <strong>${bLine.value} мм</strong> и приманкой типа <strong>${bLure.options[bLure.selectedIndex].text.toLowerCase()}</strong> ставь лавсановый кивок длиной 7–9 см и начинай поиск с глубин 2–4 м.
+      `;
+    }
+    [bTarget, bLine, bLure].forEach(el => el.addEventListener('change', updateBuild));
+    updateBuild();
+
+    // 8. Галерея и лайтбокс
+    const lightbox = document.getElementById('lightbox');
+    const lightboxContent = document.getElementById('lightbox-content');
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.gallery-item').forEach(item => {
+          item.style.display = (f === 'all' || item.dataset.cat === f) ? 'block' : 'none';
+        });
+      });
+    });
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      item.addEventListener('click', () => {
+        lightboxContent.innerHTML = item.innerHTML;
+        lightbox.classList.add('open');
+      });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      lightbox.classList.remove('open');
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
