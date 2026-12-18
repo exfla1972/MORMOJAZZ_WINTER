@@ -363,11 +363,11 @@
     }
 
     /* Заголовки секций */
-    .eyebrow {
+   .eyebrow {
       display: block;
-      font-size: 12px;
+      font-size: clamp(14px, 2vw, 17px);
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--ice);
     }
@@ -861,7 +861,7 @@
             <span class="eyebrow mono">Современный поиск рыбы</span>
             <h2 class="section-title">Симулятор эхолота</h2>
             <p style="margin-top: 14px; color: var(--muted); font-size: 14px;">
-              Компактные эхолоты, подводные камеры и GPS-карты глубин помогают находить стаи окуня и плотвы за минуты. Покрути ползунки, чтобы изменить глубину и плотность рыбы.
+              Компактные эхолоты, подводные камеры и GPS-карты глубин помогают находить стаи окуня и плотвы за минуты. Покрути ползунки, чтобы изменить глубину, плотность рыбы и режим экрана.
             </p>
 
             <div class="glass-card" style="margin-top: 20px;">
@@ -879,6 +879,19 @@
                   <span id="sonar-fish-val" class="mono" style="color: var(--amber);">Средняя</span>
                 </div>
                 <input id="sonar-fish" type="range" min="1" max="10" step="1" value="5" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Режим эхолота</span>
+                  <span id="sonar-mode-val" class="mono" style="color: var(--ice);">1. СТАНДАРТНЫЙ</span>
+                </div>
+                <input id="sonar-mode" type="range" min="1" max="3" step="1" value="1" />
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px;" class="mono">
+                  <span>1. Станд.</span>
+                  <span>2. Про</span>
+                  <span>3. Флешер</span>
+                </div>
               </div>
 
               <div class="control-label" style="margin-bottom: 0;">
@@ -1267,15 +1280,22 @@
       });
     });
 
-    // 4. Симулятор эхолота
+    // 4. Симулятор эхолота (3 режима: Стандартный, Про, Флешер)
     try {
       const sonarCanvas = document.getElementById('sonar-canvas');
       const snCtx = sonarCanvas.getContext('2d');
       const depthSlider = document.getElementById('sonar-depth');
       const fishSlider = document.getElementById('sonar-fish');
+      const modeSlider = document.getElementById('sonar-mode');
       const sonarToggle = document.getElementById('sonar-toggle');
       let sonarRunning = true;
       let sonarOffset = 0;
+
+      const modeNames = {
+        1: '1. СТАНДАРТНЫЙ',
+        2: '2. ПРО',
+        3: '3. ФЛЕШЕР',
+      };
 
       function resizeSonar() {
         sonarCanvas.width = sonarCanvas.clientWidth || 600;
@@ -1292,6 +1312,47 @@
         const v = Number(fishSlider.value);
         document.getElementById('sonar-fish-val').textContent = v <= 3 ? 'Малая' : v <= 7 ? 'Средняя' : 'Высокая';
       });
+      if (modeSlider) {
+        modeSlider.addEventListener('input', () => {
+          document.getElementById('sonar-mode-val').textContent = modeNames[modeSlider.value] || '1. СТАНДАРТНЫЙ';
+        });
+      }
+
+      function drawFishIcon(ctx, x, y, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size, size * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.85, 0);
+        ctx.lineTo(size * 1.45, -size * 0.45);
+        ctx.lineTo(size * 1.45, size * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#04080f';
+        ctx.beginPath();
+        ctx.arc(-size * 0.45, -size * 0.1, Math.max(1.5, size * 0.12), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBottom(ctx, w, h, offset, startX, endX, baseOffset, color) {
+        ctx.beginPath();
+        ctx.moveTo(startX, h);
+        for (let x = startX; x <= endX; x += 6) {
+          const y = h - baseOffset + Math.sin((x + offset) * 0.025) * 14 + Math.cos((x + offset) * 0.01) * 10;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(endX, h);
+        ctx.closePath();
+        ctx.fillStyle = color === '#f59e0b' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(72, 190, 214, 0.2)';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
 
       function drawSonar() {
         if (sonarRunning) sonarOffset += 1.5;
@@ -1299,6 +1360,7 @@
         const h = sonarCanvas.height;
         const depth = Number(depthSlider.value);
         const fishCount = Number(fishSlider.value) * 2;
+        const mode = modeSlider ? Number(modeSlider.value) : 1;
 
         snCtx.fillStyle = '#04080f';
         snCtx.fillRect(0, 0, w, h);
@@ -1309,36 +1371,127 @@
           const y = (h / 5) * i;
           snCtx.beginPath();
           snCtx.moveTo(0, y);
-          snCtx.lineTo(w, y);
+          snCtx.lineTo(mode === 3 ? w * 0.62 : w, y);
           snCtx.stroke();
           snCtx.fillStyle = '#64748b';
           snCtx.font = '11px JetBrains Mono';
           snCtx.fillText(((depth / 5) * i).toFixed(1) + 'm', 8, y - 4);
         }
 
-        snCtx.beginPath();
-        snCtx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 6) {
-          const y = h - 38 + Math.sin((x + sonarOffset) * 0.025) * 14 + Math.cos((x + sonarOffset) * 0.01) * 10;
-          snCtx.lineTo(x, y);
-        }
-        snCtx.lineTo(w, h);
-        snCtx.closePath();
-        snCtx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-        snCtx.fill();
-        snCtx.strokeStyle = '#f59e0b';
-        snCtx.lineWidth = 2.5;
-        snCtx.stroke();
+        if (mode === 1) {
+          drawBottom(snCtx, w, h, sonarOffset, 0, w, 38, '#f59e0b');
+          for (let i = 0; i < fishCount; i++) {
+            const fx = ((i * 105 - sonarOffset * 1.2) % (w + 80) + (w + 80)) % (w + 80) - 40;
+            const fy = h * 0.2 + ((i * 59) % (h * 0.52));
+            const size = 7 + (i % 3) * 5;
+            const col = i % 3 === 0 ? '#f59e0b' : '#48bed6';
+            drawFishIcon(snCtx, fx, fy, size, col);
+            snCtx.fillStyle = '#94a3b8';
+            snCtx.font = '10px JetBrains Mono';
+            const fDepth = ((fy / h) * depth).toFixed(1);
+            snCtx.fillText(`${fDepth}m`, fx - 10, fy - size * 0.7 - 2);
+          }
+          snCtx.fillStyle = '#48bed6';
+          snCtx.font = 'bold 11px JetBrains Mono';
+          snCtx.fillText('РЕЖИМ: СТАНДАРТНЫЙ (ИКОНКИ)', w - 210, 18);
+        } else if (mode === 2) {
+          const mainW = w * 0.66;
+          drawBottom(snCtx, w, h, sonarOffset, 0, mainW, 38, '#f59e0b');
 
-        for (let i = 0; i < fishCount; i++) {
-          const fx = ((i * 97 - sonarOffset * 1.4) % (w + 60) + (w + 60)) % (w + 60) - 30;
-          const fy = h * 0.25 + ((i * 53) % (h * 0.5));
+          for (let i = 0; i < fishCount; i++) {
+            const fx = ((i * 97 - sonarOffset * 1.4) % (mainW + 50) + (mainW + 50)) % (mainW + 50) - 25;
+            const fy = h * 0.25 + ((i * 53) % (h * 0.5));
+            const r = 10 + (i % 6);
+            snCtx.beginPath();
+            snCtx.arc(fx, fy, r + 3, Math.PI * 1.15, Math.PI * 1.85);
+            snCtx.strokeStyle = i % 3 === 0 ? 'rgba(245,158,11,0.3)' : 'rgba(72,190,214,0.3)';
+            snCtx.lineWidth = 6;
+            snCtx.stroke();
+
+            snCtx.beginPath();
+            snCtx.arc(fx, fy, r, Math.PI * 1.15, Math.PI * 1.85);
+            snCtx.strokeStyle = i % 3 === 0 ? '#f59e0b' : '#48bed6';
+            snCtx.lineWidth = 2.5;
+            snCtx.stroke();
+          }
+
+          const zx = mainW + 6;
+          const zw = w - zx - 6;
+          snCtx.fillStyle = 'rgba(13, 21, 34, 0.9)';
+          snCtx.fillRect(zx, 10, zw, h - 20);
+          snCtx.strokeStyle = 'rgba(72, 190, 214, 0.5)';
+          snCtx.lineWidth = 1.5;
+          snCtx.strokeRect(zx, 10, zw, h - 20);
+
+          snCtx.fillStyle = '#f59e0b';
+          snCtx.font = 'bold 10px JetBrains Mono';
+          snCtx.fillText('ZOOM ДНА ×3', zx + 10, 26);
+
+          drawBottom(snCtx, w, h - 10, sonarOffset * 1.3, zx + 2, w - 8, 52, '#f59e0b');
+          for (let i = 0; i < Math.min(5, fishCount); i++) {
+            const zfx = zx + 20 + ((i * 38 - sonarOffset * 0.9) % Math.max(40, zw - 35) + Math.max(40, zw - 35)) % Math.max(40, zw - 35);
+            const zfy = h - 75 - (i % 3) * 26;
+            snCtx.beginPath();
+            snCtx.arc(zfx, zfy, 11 + (i % 4), Math.PI * 1.1, Math.PI * 1.9);
+            snCtx.strokeStyle = '#48bed6';
+            snCtx.lineWidth = 3;
+            snCtx.stroke();
+          }
+        } else {
+          const splitX = w * 0.62;
+          drawBottom(snCtx, w, h, sonarOffset, 0, splitX, 38, '#f59e0b');
+
+          snCtx.strokeStyle = 'rgba(72, 190, 214, 0.55)';
+          snCtx.lineWidth = 2;
           snCtx.beginPath();
-          snCtx.arc(fx, fy, 10 + (i % 6), Math.PI * 1.15, Math.PI * 1.85);
-          snCtx.strokeStyle = i % 3 === 0 ? '#f59e0b' : '#48bed6';
-          snCtx.lineWidth = 2.5;
+          snCtx.moveTo(splitX, 0);
+          snCtx.lineTo(splitX, h);
           snCtx.stroke();
+
+          const lureWave = Math.sin(sonarOffset * 0.045) * 0.28 + Math.sin(sonarOffset * 0.35) * 0.025;
+          const lureY = h * 0.56 + lureWave * h;
+
+          snCtx.beginPath();
+          for (let x = splitX - 180; x <= splitX - 6; x += 4) {
+            const t = sonarOffset - (splitX - x) * 0.7;
+            const y = h * 0.56 + (Math.sin(t * 0.045) * 0.28 + Math.sin(t * 0.35) * 0.025) * h;
+            if (x === splitX - 180) snCtx.moveTo(x, y);
+            else snCtx.lineTo(x, y);
+          }
+          snCtx.strokeStyle = '#34d399';
+          snCtx.lineWidth = 2;
+          snCtx.stroke();
+
+          for (let i = 0; i < Math.min(6, fishCount); i++) {
+            const fx = ((i * 80 - sonarOffset * 1.3) % (splitX - 10) + (splitX - 10)) % (splitX - 10);
+            const fy = lureY + Math.sin(sonarOffset * 0.03 + i) * 28;
+            snCtx.beginPath();
+            snCtx.arc(fx, Math.min(h - 52, Math.max(25, fy)), 8 + (i % 4), Math.PI * 1.15, Math.PI * 1.85);
+            snCtx.strokeStyle = i % 2 === 0 ? '#f59e0b' : '#48bed6';
+            snCtx.lineWidth = 2.5;
+            snCtx.stroke();
+          }
+
+          const fxStart = splitX + 12;
+          const fxW = w - fxStart - 12;
+          snCtx.fillStyle = '#48bed6';
+          snCtx.font = 'bold 10px JetBrains Mono';
+          snCtx.fillText('ФЛЕШЕР (LIVE)', fxStart + 4, 18);
+
+          snCtx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+          snCtx.fillRect(fxStart, h - 38, fxW, 10);
+
+          const fFlashY = Math.min(h - 54, Math.max(36, lureY + Math.sin(sonarOffset * 0.06) * 22));
+          snCtx.fillStyle = '#f59e0b';
+          snCtx.fillRect(fxStart + 6, fFlashY - 4, fxW - 12, 8);
+
+          snCtx.fillStyle = '#34d399';
+          snCtx.fillRect(fxStart + 2, lureY - 3, fxW - 4, 6);
+          snCtx.fillStyle = '#ffffff';
+          snCtx.font = '10px JetBrains Mono';
+          snCtx.fillText(`Мормышка ${((lureY / h) * depth).toFixed(1)}m`, fxStart + 2, Math.max(32, lureY - 8));
         }
+
         requestAnimationFrame(drawSonar);
       }
       drawSonar();
