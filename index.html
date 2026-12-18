@@ -363,7 +363,7 @@
     }
 
     /* Заголовки секций */
-   .eyebrow {
+    .eyebrow {
       display: block;
       font-size: clamp(14px, 2vw, 17px);
       font-weight: 700;
@@ -722,9 +722,9 @@
 
       <nav class="nav-links">
         <a href="#benefits">О рыбалке</a>
-        <a href="#methods">Методы</a>
-        <a href="#sonar">Эхолот</a>
         <a href="#safety">Безопасность</a>
+        <a href="#sonar">Эхолот</a>
+        <a href="#methods">Методы</a>
         <a href="#charts">Графики</a>
         <a href="#tackle">Снасти</a>
         <a href="#gallery">Галерея</a>
@@ -766,7 +766,7 @@
         </h1>
 
         <p class="hero-sub">
-          Сообщество <strong style="color: #fff;">MORMOJAZZ</strong> выходит на первый лёд. Интерактивный гид по подлёдной ловле на мормышку: методы, живой эхолот, расчёт безопасности льда, графики клёва и самодельные приманки.
+          Сообщество <strong style="color: #fff;">MORMOJAZZ</strong> выходит на первый лёд. Интерактивный гид по подлёдной ловле на мормышку: безопасность льда, живой эхолот, методы, графики клёва и самодельные приманки.
         </p>
 
         <div class="cta-row">
@@ -833,23 +833,53 @@
       </div>
     </section>
 
-    <!-- Методы ловли -->
-    <section id="methods" class="page-section">
+    <!-- Калькулятор безопасности льда -->
+    <section id="safety" class="page-section">
       <div class="container">
-        <div class="methods-top">
-          <div>
-            <span class="eyebrow amber mono">Техника и проводки</span>
-            <h2 class="section-title">Методы зимней ловли</h2>
-          </div>
-          <div class="tabs-bar" id="method-tabs">
-            <button type="button" data-tab="mormyshka" class="tab-btn active">Мормышка (насадка)</button>
-            <button type="button" data-tab="beznasadka" class="tab-btn">Безмотылка</button>
-            <button type="button" data-tab="balancer" class="tab-btn">Блесна и балансир</button>
-            <button type="button" data-tab="zherlitsa" class="tab-btn">Зимний спиннинг</button>
+        <div class="glass-card" style="padding: 32px;">
+          <div class="split-layout equal-split">
+            <div>
+              <span class="eyebrow amber mono">Безопасность превыше всего</span>
+              <h2 class="section-title">Калькулятор толщины льда</h2>
+              <p style="margin-top: 10px; color: var(--muted); font-size: 14px;">
+                Перед выходом всегда проверяй лёд пешнёй и бери с собой спасалки.
+              </p>
+
+              <div style="margin-top: 22px;">
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Толщина льда</span>
+                    <span id="ice-thick-val" class="mono" style="color: var(--ice);">10 см</span>
+                  </div>
+                  <input id="ice-thick" type="range" min="2" max="25" value="10" />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Вес рыболова (со снастями)</span>
+                    <span id="ice-weight-val" class="mono" style="color: var(--ice);">85 кг</span>
+                  </div>
+                  <input id="ice-weight" type="range" min="50" max="140" value="85" />
+                </div>
+
+                <div class="control-label" style="margin-bottom: 0;">
+                  <span>Тип льда</span>
+                  <select id="ice-type" class="mj-select">
+                    <option value="1">Прозрачный монолит</option>
+                    <option value="0.7">Матовый / с пузырьками</option>
+                    <option value="0.5">Ноздреватый / весенний</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="status-box">
+              <div id="ice-status-badge" class="status-badge"></div>
+              <div id="ice-status-title" class="status-title"></div>
+              <p id="ice-status-desc" style="margin: 0 auto; max-width: 360px; color: var(--muted); font-size: 14px;"></p>
+            </div>
           </div>
         </div>
-
-        <div id="method-content" class="glass-card tab-animate"></div>
       </div>
     </section>
 
@@ -914,53 +944,23 @@
       </div>
     </section>
 
-    <!-- Калькулятор безопасности льда -->
-    <section id="safety" class="page-section">
+    <!-- Методы ловли -->
+    <section id="methods" class="page-section">
       <div class="container">
-        <div class="glass-card" style="padding: 32px;">
-          <div class="split-layout equal-split">
-            <div>
-              <span class="eyebrow amber mono">Безопасность превыше всего</span>
-              <h2 class="section-title">Калькулятор толщины льда</h2>
-              <p style="margin-top: 10px; color: var(--muted); font-size: 14px;">
-                Перед выходом всегда проверяй лёд пешнёй и бери с собой спасалки.
-              </p>
-
-              <div style="margin-top: 22px;">
-                <div class="control-group">
-                  <div class="control-label">
-                    <span>Толщина льда</span>
-                    <span id="ice-thick-val" class="mono" style="color: var(--ice);">10 см</span>
-                  </div>
-                  <input id="ice-thick" type="range" min="2" max="25" value="10" />
-                </div>
-
-                <div class="control-group">
-                  <div class="control-label">
-                    <span>Вес рыболова (со снастями)</span>
-                    <span id="ice-weight-val" class="mono" style="color: var(--ice);">85 кг</span>
-                  </div>
-                  <input id="ice-weight" type="range" min="50" max="140" value="85" />
-                </div>
-
-                <div class="control-label" style="margin-bottom: 0;">
-                  <span>Тип льда</span>
-                  <select id="ice-type" class="mj-select">
-                    <option value="1">Прозрачный монолит</option>
-                    <option value="0.7">Матовый / с пузырьками</option>
-                    <option value="0.5">Ноздреватый / весенний</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="status-box">
-              <div id="ice-status-badge" class="status-badge"></div>
-              <div id="ice-status-title" class="status-title"></div>
-              <p id="ice-status-desc" style="margin: 0 auto; max-width: 360px; color: var(--muted); font-size: 14px;"></p>
-            </div>
+        <div class="methods-top">
+          <div>
+            <span class="eyebrow amber mono">Техника и проводки</span>
+            <h2 class="section-title">Методы зимней ловли</h2>
+          </div>
+          <div class="tabs-bar" id="method-tabs">
+            <button type="button" data-tab="mormyshka" class="tab-btn active">Мормышка (насадка)</button>
+            <button type="button" data-tab="beznasadka" class="tab-btn">Безмотылка</button>
+            <button type="button" data-tab="balancer" class="tab-btn">Блесна и балансир</button>
+            <button type="button" data-tab="zherlitsa" class="tab-btn">Зимний спиннинг</button>
           </div>
         </div>
+
+        <div id="method-content" class="glass-card tab-animate"></div>
       </div>
     </section>
 
