@@ -122,9 +122,17 @@
 
     .hole-ripple.r2 { animation-delay: 1.4s; }
 
-    /* Тонировка Ribak.svg в цвет снежинок (#c8f0ff) */
+    /* Тонировка Ribak.svg в цвет снежинок (#c8f0ff) через SVG-фильтр */
     .angler-tint {
-      filter: brightness(0) saturate(100%) invert(91%) sepia(18%) saturate(1100%) hue-rotate(168deg) brightness(105%) contrast(102%);
+      filter: url(#iceTintFilter);
+    }
+    @media (max-width: 780px) {
+      .angler-tint {
+        filter: none;
+      }
+      #ambient-fx {
+        opacity: 0.95;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -867,8 +875,15 @@
 <body>
   <div id="scroll-progress"></div>
   <canvas id="snow-canvas"></canvas>
-  <svg id="ambient-fx" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg id="ambient-fx" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs>
+      <filter id="iceTintFilter" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          0 0 0 0 0.784
+          0 0 0 0 0.941
+          0 0 0 0 1.0
+          0 0 0 1 0" />
+      </filter>
       <linearGradient id="gustGrad" x1="0%" y1="0%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="#c8f0ff" stop-opacity="0" />
         <stop offset="50%" stop-color="#c8f0ff" stop-opacity="0.45" />
@@ -1944,15 +1959,27 @@
       let anglerStart = 0;
       let sceneIdx = 0;
 
-      // Парные композиции: слева без отражения (scaleX: 0.52), справа зеркально (scaleX: -0.52).
-      // При scaleX: -0.52 ширина 380*0.52≈198px рисуется ВЛЕВО от anglerX, поэтому x сдвинут на +198px.
-      const scenePairs = [
-        { anglerX: 1320, anglerY: 590, scaleX: -0.52, lanternX: 170,  lanternY: 420 },
-        { anglerX: 120,  anglerY: 605, scaleX: 0.52,  lanternX: 1260, lanternY: 440 },
-        { anglerX: 1280, anglerY: 345, scaleX: -0.52, lanternX: 210,  lanternY: 690 },
-        { anglerX: 160,  anglerY: 335, scaleX: 0.52,  lanternX: 1240, lanternY: 700 },
+      // Парные композиции: адаптивно под ширину экрана (включая мобильный Chrome).
+      // Для десктопа оставляем прежний масштаб 0.52 и ориентацию: слева без отражения, справа зеркально.
+      const desktopPairs = [
+        { anglerX: 1320, anglerY: 590, scaleX: -0.52, scaleY: 0.52, lanternX: 170,  lanternY: 420, lanternScale: 1 },
+        { anglerX: 120,  anglerY: 605, scaleX: 0.52,  scaleY: 0.52, lanternX: 1260, lanternY: 440, lanternScale: 1 },
+        { anglerX: 1280, anglerY: 345, scaleX: -0.52, scaleY: 0.52, lanternX: 210,  lanternY: 690, lanternScale: 1 },
+        { anglerX: 160,  anglerY: 335, scaleX: 0.52,  scaleY: 0.52, lanternX: 1240, lanternY: 700, lanternScale: 1 },
       ];
-      let currentPair = scenePairs[0];
+      const mobilePairs = [
+        { anglerX: 1240, anglerY: 590, scaleX: -0.66, scaleY: 0.66, lanternX: 260,  lanternY: 340, lanternScale: 1.6 },
+        { anglerX: 260,  anglerY: 600, scaleX: 0.66,  scaleY: 0.66, lanternX: 1180, lanternY: 350, lanternScale: 1.6 },
+        { anglerX: 1220, anglerY: 460, scaleX: -0.62, scaleY: 0.62, lanternX: 320,  lanternY: 740, lanternScale: 1.6 },
+        { anglerX: 300,  anglerY: 460, scaleX: 0.62,  scaleY: 0.62, lanternX: 1140, lanternY: 740, lanternScale: 1.6 },
+      ];
+
+      function getScenePairs() {
+        const isNarrow = window.innerWidth < 780 || window.innerHeight > window.innerWidth;
+        return isNarrow ? mobilePairs : desktopPairs;
+      }
+
+      let currentPair = getScenePairs()[0];
 
       let birdActive = false;
       let birdStart = 0;
@@ -1969,7 +1996,8 @@
         if (anglerActive) return;
         anglerActive = true;
         anglerStart = performance.now();
-        currentPair = scenePairs[sceneIdx % scenePairs.length];
+        const pairs = getScenePairs();
+        currentPair = pairs[sceneIdx % pairs.length];
         sceneIdx++;
       }
 
@@ -2010,14 +2038,16 @@
             const anglerAlpha = env * 0.38;
             const driftY = Math.sin(now * 0.0018) * 2.5;
 
-            anglerGroup.setAttribute('opacity', anglerAlpha.toFixed(3));
-            anglerGroup.setAttribute('transform', `translate(${currentPair.anglerX}, ${(currentPair.anglerY + driftY).toFixed(1)}) scale(${currentPair.scaleX}, 0.52)`);
+            const sy = currentPair.scaleY || 0.52;
+            const ls = currentPair.lanternScale || 1;
+            anglerGroup.setAttribute('opacity', (env * 0.58).toFixed(3));
+            anglerGroup.setAttribute('transform', `translate(${currentPair.anglerX}, ${(currentPair.anglerY + driftY).toFixed(1)}) scale(${currentPair.scaleX}, ${sy})`);
 
             if (lanternGroup) {
               const flicker = 0.78 + Math.sin(now * 0.004) * 0.14 + Math.sin(now * 0.013) * 0.08;
-              const lanternAlpha = env * 0.42 * flicker;
+              const lanternAlpha = env * 0.58 * flicker;
               lanternGroup.setAttribute('opacity', lanternAlpha.toFixed(3));
-              lanternGroup.setAttribute('transform', `translate(${currentPair.lanternX}, ${currentPair.lanternY}) scale(1)`);
+              lanternGroup.setAttribute('transform', `translate(${currentPair.lanternX}, ${currentPair.lanternY}) scale(${ls})`);
             }
           }
         }
@@ -2045,14 +2075,25 @@
         requestAnimationFrame(tick);
       }
 
-      setTimeout(triggerGust, 2500);
-      setInterval(() => { if (Math.random() < 0.75) triggerGust(); }, 14000);
+      window.addEventListener('resize', () => {
+        const pairs = getScenePairs();
+        currentPair = pairs[Math.max(0, sceneIdx - 1) % pairs.length];
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          const pairs = getScenePairs();
+          currentPair = pairs[Math.max(0, sceneIdx - 1) % pairs.length];
+        }, 250);
+      });
 
-      setTimeout(triggerAngler, 3500);
-      setInterval(() => { if (Math.random() < 0.8) triggerAngler(); }, 14000);
+      setTimeout(triggerGust, 1200);
+      setInterval(() => { if (Math.random() < 0.85) triggerGust(); }, 14000);
 
-      setTimeout(triggerBird, 12000);
-      setInterval(() => { if (Math.random() < 0.65) triggerBird(); }, 36000);
+      setTimeout(triggerAngler, 1800);
+      setInterval(() => { if (Math.random() < 0.9) triggerAngler(); }, 14000);
+
+      setTimeout(triggerBird, 6000);
+      setInterval(() => { if (Math.random() < 0.75) triggerBird(); }, 32000);
 
       requestAnimationFrame(tick);
     })();
