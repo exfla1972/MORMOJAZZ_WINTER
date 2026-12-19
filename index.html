@@ -76,6 +76,24 @@
       z-index: 1;
     }
 
+    /* Фоновый векторный слой (порывы ветра, фонарь, птица, рыболов с буром) */
+    #ambient-fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.72;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #ambient-fx,
+      #snow-canvas {
+        display: none;
+      }
+    }
+
     /* Навигация */
     header.site-header {
       position: sticky;
@@ -698,154 +716,165 @@
       font-size: 12px;
       color: #64748b;
     }
-	.gallery-photo {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-  border-radius: 14px;
-  display: block;
-  margin-bottom: 14px;
-  cursor: pointer;
-}
 
-#lightbox-content {
-  max-width: 920px;
-  width: 100%;
-  text-align: center;
-}
+    .gallery-photo {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
 
-#lightbox-content img {
-  width: 100%;
-  max-height: 75vh;
-  object-fit: contain;
-  border-radius: 14px;
-  display: block;
-  margin: 0 auto 14px;
-}
-#lightbox-content {
-  max-width: 980px;
-  width: 100%;
-  text-align: center;
-  padding: 20px;
-}
+    #lightbox-content {
+      max-width: 980px !important;
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+    }
 
-.lb-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(4, 8, 15, 0.75);
-  border-radius: 16px;
-  overflow: hidden;
-  min-height: 280px;
-}
+    .lb-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 15, 0.75);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 320px;
+    }
 
-.lb-stage img {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  display: block;
-  user-select: none;
-}
+    .lb-stage img {
+      max-width: 100%;
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+    }
 
-.lb-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(72, 190, 214, 0.45);
-  background: rgba(7, 11, 18, 0.78);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
-}
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(72, 190, 214, 0.45);
+      background: rgba(7, 11, 18, 0.78);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
 
-.lb-nav:hover {
-  background: var(--ice);
-  color: var(--bg);
-}
+    .lb-nav:hover {
+      background: var(--ice);
+      color: var(--bg);
+    }
 
-.lb-prev { left: 12px; }
-.lb-next { right: 12px; }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
 
-.lb-meta {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+    .lb-meta {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-.lb-thumbs {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: thin;
-}
+    .lb-thumbs {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
 
-.lb-thumb {
-  flex: 0 0 88px;
-  height: 54px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 2px solid transparent;
-  opacity: 0.6;
-  cursor: pointer;
-  background: #04080f;
-}
+    .lb-thumb {
+      flex: 0 0 88px;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      opacity: 0.6;
+      cursor: pointer;
+      background: #04080f;
+    }
 
-.lb-thumb.active {
-  border-color: var(--ice);
-  opacity: 1;
-}
+    .lb-thumb.active {
+      border-color: var(--ice);
+      opacity: 1;
+    }
 
-.lb-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-#lightbox-content {
-  max-width: 980px !important;
-  width: 100%;
-  text-align: center;
-  padding: 20px;
-}
-
-.lb-stage {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(4, 8, 15, 0.75);
-  border-radius: 16px;
-  overflow: hidden;
-  min-height: 320px;
-}
-
-.lb-stage img {
-  max-width: 100%;
-  width: 100%;
-  max-height: 72vh;
-  object-fit: contain;
-  display: block;
-}
+    .lb-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
   <div id="scroll-progress"></div>
   <canvas id="snow-canvas"></canvas>
+  <svg id="ambient-fx" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="gustGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#48bed6" stop-opacity="0" />
+        <stop offset="50%" stop-color="#cffafe" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      </linearGradient>
+      <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.85" />
+        <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.24" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- Далёкий фонарь на берегу -->
+    <g id="shore-lantern" transform="translate(195, 735)" opacity="0.28">
+      <circle cx="0" cy="0" r="34" fill="url(#lanternGlow)" />
+      <line x1="0" y1="2" x2="0" y2="38" stroke="#475569" stroke-width="2" />
+      <circle cx="0" cy="0" r="3.2" fill="#fde68a" />
+    </g>
+
+    <!-- Порывы ветра / позёмка -->
+    <g id="wind-gusts" opacity="0">
+      <path d="M-180 240 Q 260 210 680 255 T 1620 230" fill="none" stroke="url(#gustGrad)" stroke-width="1.6" />
+      <path d="M-240 420 Q 340 455 820 405 T 1680 440" fill="none" stroke="url(#gustGrad)" stroke-width="1.2" />
+      <path d="M-120 640 Q 420 610 920 655 T 1650 625" fill="none" stroke="url(#gustGrad)" stroke-width="1.4" />
+    </g>
+
+    <!-- Редкий пролёт птицы -->
+    <g id="passing-bird" transform="translate(-120, 210)" opacity="0">
+      <path id="bird-wings" d="M-16 0 Q -7 -9 0 0 Q 7 -9 16 0" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+
+    <!-- Векторный рыболов с буром -->
+    <g id="ice-angler" transform="translate(1140, 770)" opacity="0">
+      <ellipse cx="18" cy="68" rx="92" ry="11" fill="rgba(72, 190, 214, 0.14)" />
+      <circle cx="0" cy="-34" r="9" fill="#94a3b8" />
+      <path d="M-14 -22 Q 0 -27 14 -22 L 19 22 L -17 22 Z" fill="#334155" />
+      <path d="M-12 22 L -6 62 L 4 62 L 2 22 Z" fill="#1e293b" />
+      <path d="M6 22 L 18 62 L 28 62 L 16 22 Z" fill="#1e293b" />
+      <g id="drill-rig" transform="translate(16, -6)">
+        <line x1="-18" y1="2" x2="8" y2="-4" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+        <line x1="8" y1="-16" x2="8" y2="66" stroke="#48bed6" stroke-width="3" stroke-linecap="round" />
+        <path d="M1 16 L 15 26 M1 30 L 15 40 M1 44 L 15 54" stroke="#48bed6" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+      <g id="ice-chips" fill="#cffafe"></g>
+    </g>
+  </svg>
 
   <header class="site-header">
     <div class="header-inner">
@@ -1226,20 +1255,20 @@
 
         <div class="grid-3" id="gallery-grid">
           <div data-cat="catch" class="gallery-item glass-card">
-			  <img src="gallery/catch-01.webp" alt="Трофей на память" class="gallery-photo" loading="lazy" />
-			  <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Трофей на память</div>
-			  <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Уловы • Нажмите для просмотра</div>
-			</div>
-			<div data-cat="tackle" class="gallery-item glass-card">
-			  <img src="gallery/tackle-01.webp" alt="Попробуем на вкус" class="gallery-photo" loading="lazy" />
-			  <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Попробуем на вкус</div>
-			  <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Снасти • Нажмите для просмотра</div>
-			</div>
-			<div data-cat="nature" class="gallery-item glass-card">
-			  <img src="gallery/nature-01.webp" alt="Рассвет на льду" class="gallery-photo" loading="lazy" />
-			  <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Рассвет на льду</div>
-			  <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Категория: Природа • Нажмите для просмотра</div>
-			</div>
+            <img src="gallery/catch-01.webp" alt="Трофей на память" class="gallery-photo" loading="lazy" />
+            <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Трофей на память</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Уловы • Нажмите для просмотра</div>
+          </div>
+          <div data-cat="tackle" class="gallery-item glass-card">
+            <img src="gallery/tackle-01.webp" alt="Пробуем на вкус" class="gallery-photo" loading="lazy" />
+            <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Пробуем на вкус</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Снасти • Нажмите для просмотра</div>
+          </div>
+          <div data-cat="nature" class="gallery-item glass-card">
+            <img src="gallery/nature-01.webp" alt="Рассвет на льду" class="gallery-photo" loading="lazy" />
+            <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Рассвет на льду</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Природа • Нажмите для просмотра</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1273,9 +1302,9 @@
 
   <!-- Лайтбокс -->
   <div id="lightbox">
-  <button id="lightbox-close" type="button" class="lightbox-close">Закрыть ✕</button>
-  <div id="lightbox-content" class="glass-card"></div>
-</div>
+    <button id="lightbox-close" type="button" class="lightbox-close">Закрыть ✕</button>
+    <div id="lightbox-content" class="glass-card"></div>
+  </div>
 
   <script>
     // Полоса прогресса скролла
@@ -1721,7 +1750,7 @@
     [bTarget, bLine, bLure].forEach(el => el.addEventListener('change', updateBuild));
     updateBuild();
 
-   // 8. Галерея и лайтбокс
+    // 8. Галерея и лайтбокс
     const lightbox = document.getElementById('lightbox');
     const lightboxContent = document.getElementById('lightbox-content');
 
@@ -1738,15 +1767,15 @@
 
     const galleryAlbums = {
       catch: [
-        { src: 'gallery/catch-01.webp', title: 'Уловы #1 — Моя форель' },
-        { src: 'gallery/catch-02.webp', title: 'Уловы #2 — Серия с лунки' },
-        { src: 'gallery/catch-03.webp', title: 'Уловы #3 — Зимний трофей' },
+        { src: 'gallery/catch-01.webp', title: 'Моя форель' },
+        { src: 'gallery/catch-02.webp', title: 'Дуэт' },
+        { src: 'gallery/catch-03.webp', title: 'Зимний трофей' },
       ],
       tackle: [
-        { src: 'gallery/tackle-01.webp', title: 'Снасти #1 — Набор вольфрамовых мормышек' },
+        { src: 'gallery/tackle-01.webp', title: 'Укусила' },
       ],
       nature: [
-        { src: 'gallery/nature-01.webp', title: 'Природа #1 — Рассвет на первом льду' },
+        { src: 'gallery/nature-01.webp', title: 'Рассвет на Рузе' },
       ],
     };
 
@@ -1852,6 +1881,149 @@
       if (e.key === 'ArrowLeft') stepSlide(-1);
       if (e.key === 'ArrowRight') stepSlide(1);
     });
+
+    // 9. Фоновые векторные сценки (порыв ветра, рыболов с буром, птица, фонарь)
+    (function initAmbientFx() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const windGroup = document.getElementById('wind-gusts');
+      const anglerGroup = document.getElementById('ice-angler');
+      const drillRig = document.getElementById('drill-rig');
+      const chipsGroup = document.getElementById('ice-chips');
+      const birdGroup = document.getElementById('passing-bird');
+      const birdWings = document.getElementById('bird-wings');
+      const lanternGroup = document.getElementById('shore-lantern');
+      if (!windGroup || !anglerGroup || !drillRig || !chipsGroup || !birdGroup || !birdWings) return;
+
+      let gustActive = false;
+      let gustStart = 0;
+
+      let anglerActive = false;
+      let anglerStart = 0;
+      let chips = [];
+
+      let birdActive = false;
+      let birdStart = 0;
+      let birdBaseY = 210;
+      let birdDir = 1;
+
+      function triggerGust() {
+        if (gustActive) return;
+        gustActive = true;
+        gustStart = performance.now();
+      }
+
+      function triggerAngler() {
+        if (anglerActive) return;
+        anglerActive = true;
+        anglerStart = performance.now();
+        chips = Array.from({ length: 10 }, () => ({
+          x: 24 + (Math.random() - 0.5) * 20,
+          y: 58,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: -(1.4 + Math.random() * 2.4),
+          r: 1.4 + Math.random() * 2.2,
+          life: Math.random() * 0.6,
+        }));
+      }
+
+      function triggerBird() {
+        if (birdActive) return;
+        birdActive = true;
+        birdStart = performance.now();
+        birdDir = Math.random() < 0.5 ? 1 : -1;
+        birdBaseY = 140 + Math.random() * 210;
+      }
+
+      function tick(now) {
+        // Мерцание далёкого фонаря на берегу
+        if (lanternGroup) {
+          const flicker = 0.22 + Math.sin(now * 0.0022) * 0.07 + Math.sin(now * 0.011) * 0.03;
+          lanternGroup.setAttribute('opacity', Math.max(0.08, flicker).toFixed(3));
+        }
+
+        // Порыв ветра
+        if (gustActive) {
+          const t = (now - gustStart) / 3200;
+          if (t >= 1) {
+            gustActive = false;
+            windGroup.setAttribute('opacity', '0');
+          } else {
+            const env = Math.sin(t * Math.PI);
+            const shiftX = (t - 0.5) * 260;
+            windGroup.setAttribute('opacity', (env * 0.85).toFixed(3));
+            windGroup.setAttribute('transform', `translate(${shiftX.toFixed(1)}, 0)`);
+          }
+        }
+
+        // Рыболов бурит лунку (приглушённая прозрачность 0.32)
+        if (anglerActive) {
+          const t = (now - anglerStart) / 6800;
+          if (t >= 1) {
+            anglerActive = false;
+            anglerGroup.setAttribute('opacity', '0');
+            chipsGroup.innerHTML = '';
+          } else {
+            const fadeIn = Math.min(1, t / 0.14);
+            const fadeOut = Math.min(1, (1 - t) / 0.18);
+            const alpha = Math.min(fadeIn, fadeOut) * 0.32;
+            const crank = Math.sin(now * 0.014) * 3.5;
+            const tilt = Math.sin(now * 0.007) * 2.5;
+
+            anglerGroup.setAttribute('opacity', alpha.toFixed(3));
+            anglerGroup.setAttribute('transform', `translate(1140, 770) rotate(${tilt.toFixed(2)})`);
+            drillRig.setAttribute('transform', `translate(16, ${( -6 + crank ).toFixed(2)})`);
+
+            chipsGroup.innerHTML = chips.map(c => {
+              c.life += 0.035;
+              if (c.life > 1) {
+                c.life = 0;
+                c.x = 24 + (Math.random() - 0.5) * 14;
+                c.y = 58;
+                c.vy = -(1.5 + Math.random() * 2.5);
+              }
+              const cx = c.x + c.vx * c.life * 22;
+              const cy = c.y + c.vy * c.life * 18 + c.life * c.life * 24;
+              const op = (1 - c.life) * 0.7;
+              return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${c.r.toFixed(1)}" opacity="${op.toFixed(2)}" />`;
+            }).join('');
+          }
+        }
+
+        // Редкий пролёт птицы
+        if (birdActive) {
+          const t = (now - birdStart) / 9000;
+          if (t >= 1) {
+            birdActive = false;
+            birdGroup.setAttribute('opacity', '0');
+          } else {
+            const startX = birdDir === 1 ? -100 : 1540;
+            const endX = birdDir === 1 ? 1540 : -100;
+            const x = startX + (endX - startX) * t;
+            const y = birdBaseY + Math.sin(t * Math.PI * 3) * 16;
+            const flap = Math.sin(now * 0.013) * 7;
+            const alpha = Math.sin(t * Math.PI) * 0.36;
+
+            birdWings.setAttribute('d', `M-16 ${flap.toFixed(1)} Q -7 ${( -9 - flap * 0.4 ).toFixed(1)} 0 0 Q 7 ${( -9 - flap * 0.4 ).toFixed(1)} 16 ${flap.toFixed(1)}`);
+            birdGroup.setAttribute('opacity', alpha.toFixed(3));
+            birdGroup.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${birdDir}, 1)`);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      setTimeout(triggerGust, 2500);
+      setInterval(() => { if (Math.random() < 0.75) triggerGust(); }, 14000);
+
+      setTimeout(triggerAngler, 7000);
+      setInterval(() => { if (Math.random() < 0.8) triggerAngler(); }, 28000);
+
+      setTimeout(triggerBird, 12000);
+      setInterval(() => { if (Math.random() < 0.65) triggerBird(); }, 36000);
+
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
