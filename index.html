@@ -1781,7 +1781,7 @@
               </div>
             </div>
 
-            <form id="signal-form" class="signal-form" enctype="multipart/form-data">
+            <form id="signal-form" class="signal-form">
               <input type="hidden" name="_subject" id="signal-topic" value="🎣 Отчёт с рыбалки" />
 
               <div class="signal-row">
@@ -1797,11 +1797,12 @@
                 required
               ></textarea>
 
-              <label class="signal-attach">
-                <span>📎 Прикрепить улов / снасть</span>
-                <input type="file" name="attachment" id="signal-file" accept="image/*" hidden />
-                <span id="signal-file-name" class="mono">файл не выбран</span>
-              </label>
+              <input
+                type="url"
+                name="photo_url"
+                class="signal-input"
+                placeholder="Ссылка на фото улова / снасти (Яндекс/Google Диск, облако, пост в ТГ)"
+              />
 
               <button type="submit" class="neon-btn signal-submit">Передать сигнал в штаб</button>
               <div id="signal-status" class="mono signal-status" aria-live="polite"></div>
@@ -2950,13 +2951,11 @@
       requestAnimationFrame(tick);
     })();
 
-    // 10. Форма «Выход на связь» (FormSubmit AJAX -> mormojazz@gmail.com)
+    // 10. Форма «Выход на связь» (FormSubmit AJAX -> mormojazz@gmail.com, без вложений)
     (function initSignalForm() {
       const signalForm = document.getElementById('signal-form');
       if (!signalForm) return;
       const topicInput = document.getElementById('signal-topic');
-      const fileInput = document.getElementById('signal-file');
-      const fileNameEl = document.getElementById('signal-file-name');
       const statusEl = document.getElementById('signal-status');
 
       document.querySelectorAll('.signal-chip').forEach((chip) => {
@@ -2967,38 +2966,38 @@
         });
       });
 
-      if (fileInput && fileNameEl) {
-        fileInput.addEventListener('change', () => {
-          const file = fileInput.files && fileInput.files[0];
-          fileNameEl.textContent = file
-            ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} МБ)`
-            : 'файл не выбран';
-        });
-      }
-
       signalForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const file = fileInput && fileInput.files && fileInput.files[0];
-        if (file && file.size > 4.5 * 1024 * 1024) {
-          statusEl.textContent = 'Файл больше 4.5 МБ — сожмите фото или киньте ссылку в Telegram.';
-          return;
-        }
-
         statusEl.textContent = 'Передаём сигнал...';
+
         const formData = new FormData(signalForm);
-        formData.append('_template', 'table');
-        formData.append('_captcha', 'false');
+        const payload = {
+          _subject: formData.get('_subject') || '🎣 Отчёт с рыбалки',
+          callsign: formData.get('callsign') || '',
+          contact: formData.get('contact') || '',
+          message: formData.get('message') || '',
+          photo_url: formData.get('photo_url') || 'не указана',
+          _template: 'table',
+          _captcha: 'false',
+        };
 
         try {
           const res = await fetch('https://formsubmit.co/ajax/mormojazz@gmail.com', {
             method: 'POST',
-            body: formData,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify(payload),
           });
           const data = await res.json();
-          if (res.ok && data.success !== 'false') {
+          if (res.ok && data.success !== 'false' && data.success !== false) {
             statusEl.textContent = 'Сигнал доставлен в штаб ✓';
             signalForm.reset();
-            if (fileNameEl) fileNameEl.textContent = 'файл не выбран';
+            if (topicInput) {
+              const activeChip = document.querySelector('.signal-chip.active');
+              topicInput.value = activeChip ? activeChip.dataset.topic : '🎣 Отчёт с рыбалки';
+            }
           } else {
             statusEl.textContent = 'Не удалось отправить. Проверьте активацию ящика или напишите в Telegram.';
           }
