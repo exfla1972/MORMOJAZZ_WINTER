@@ -318,6 +318,29 @@
       border-color: rgba(72, 190, 214, 0.5);
     }
 
+    .ghost-btn.small-btn {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .header-inner {
+        gap: 10px;
+        padding: 10px 14px;
+      }
+      .header-actions {
+        gap: 6px !important;
+      }
+      .neon-btn.small-btn,
+      .ghost-btn.small-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+      }
+    }
+
     main {
       position: relative;
       z-index: 10;
@@ -1356,9 +1379,14 @@
         <a href="#gallery">Галерея</a>
       </nav>
 
-      <a href="https://t.me/+vN1UUaNWCnQ2N2Vi" target="_blank" rel="noopener noreferrer" class="neon-btn small-btn">
-        <span>Telegram</span>
-      </a>
+      <div class="header-actions" style="display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
+        <a href="#signal" class="ghost-btn small-btn">
+          <span>Контакты</span>
+        </a>
+        <a href="https://t.me/+vN1UUaNWCnQ2N2Vi" target="_blank" rel="noopener noreferrer" class="neon-btn small-btn">
+          <span>Telegram</span>
+        </a>
+      </div>
     </div>
   </header>
 
