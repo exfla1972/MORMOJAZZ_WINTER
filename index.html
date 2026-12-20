@@ -1127,6 +1127,119 @@
       text-align: right;
       color: #fff;
     }
+
+    /* Выход на связь (Split-screen форма обратной связи) */
+    .signal-card {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(10, 18, 30, 0.86);
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .signal-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .signal-lead {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 14px 0 22px;
+    }
+
+    .signal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .signal-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .signal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .signal-chip {
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(7, 11, 18, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
+    }
+
+    .signal-chip.active {
+      color: var(--bg);
+      background: var(--ice);
+      border-color: var(--ice);
+    }
+
+    .signal-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .signal-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .signal-input {
+      width: 100%;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #fff;
+      background: rgba(4, 8, 15, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .signal-input:focus {
+      border-color: var(--ice);
+      box-shadow: 0 0 0 3px rgba(72, 190, 214, 0.22);
+    }
+
+    .signal-attach {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      background: rgba(7, 11, 18, 0.65);
+      border: 1px dashed rgba(72, 190, 214, 0.4);
+    }
+
+    .signal-submit {
+      width: 100%;
+    }
+
+    .signal-status {
+      font-size: 12px;
+      color: var(--amber);
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
@@ -1641,6 +1754,58 @@
             <img src="gallery/nature-01.webp" alt="Рассвет на льду" class="gallery-photo" loading="lazy" />
             <div class="gallery-title" style="font-size: 15px; font-weight: 700;">Рассвет на льду</div>
             <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Природа • Нажмите для просмотра</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Выход на связь -->
+    <section id="signal" class="page-section">
+      <div class="container">
+        <div class="glass-card signal-card">
+          <div class="signal-grid">
+            <div>
+              <span class="eyebrow mono">PRACTICE / SIGNAL LINK</span>
+              <h2 class="section-title" style="margin-top: 8px;">Есть чем поделиться со льда?</h2>
+              <p class="signal-lead">
+                Скинь фото трофея для галереи, чертёж самодельной мормышки в DIY или предложи водоём для совместного выезда.
+              </p>
+              <div style="margin-top: 18px;">
+                <div class="mono signal-label" style="margin-bottom: 10px;">Повод выхода на связь</div>
+                <div class="signal-chips" id="signal-chips">
+                  <button type="button" class="signal-chip active" data-topic="🎣 Отчёт с рыбалки">🎣 Отчёт с рыбалки</button>
+                  <button type="button" class="signal-chip" data-topic="🛠 Чертеж / DIY-снасть">🛠 Чертеж / DIY-снасть</button>
+                  <button type="button" class="signal-chip" data-topic="🧊 Совместный выезд">🧊 Совместный выезд</button>
+                  <button type="button" class="signal-chip" data-topic="💬 Просто поболтать">💬 Просто поболтать</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="signal-form" class="signal-form" enctype="multipart/form-data">
+              <input type="hidden" name="_subject" id="signal-topic" value="🎣 Отчёт с рыбалки" />
+
+              <div class="signal-row">
+                <input type="text" name="callsign" class="signal-input" placeholder="Позывной или Имя" required />
+                <input type="text" name="contact" class="signal-input" placeholder="@telegram_ник или телефон" required />
+              </div>
+
+              <textarea
+                name="message"
+                rows="4"
+                class="signal-input"
+                placeholder="Коротко о точке, глубине, мормышке или идее..."
+                required
+              ></textarea>
+
+              <label class="signal-attach">
+                <span>📎 Прикрепить улов / снасть</span>
+                <input type="file" name="attachment" id="signal-file" accept="image/*" hidden />
+                <span id="signal-file-name" class="mono">файл не выбран</span>
+              </label>
+
+              <button type="submit" class="neon-btn signal-submit">Передать сигнал в штаб</button>
+              <div id="signal-status" class="mono signal-status" aria-live="polite"></div>
+            </form>
           </div>
         </div>
       </div>
@@ -2783,6 +2948,64 @@
       setInterval(() => { if (!document.hidden && Math.random() < 0.75) triggerBird(); }, 32000);
 
       requestAnimationFrame(tick);
+    })();
+
+    // 10. Форма «Выход на связь» (FormSubmit AJAX -> mormojazz@gmail.com)
+    (function initSignalForm() {
+      const signalForm = document.getElementById('signal-form');
+      if (!signalForm) return;
+      const topicInput = document.getElementById('signal-topic');
+      const fileInput = document.getElementById('signal-file');
+      const fileNameEl = document.getElementById('signal-file-name');
+      const statusEl = document.getElementById('signal-status');
+
+      document.querySelectorAll('.signal-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.signal-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          if (topicInput) topicInput.value = chip.dataset.topic;
+        });
+      });
+
+      if (fileInput && fileNameEl) {
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files && fileInput.files[0];
+          fileNameEl.textContent = file
+            ? `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} МБ)`
+            : 'файл не выбран';
+        });
+      }
+
+      signalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (file && file.size > 4.5 * 1024 * 1024) {
+          statusEl.textContent = 'Файл больше 4.5 МБ — сожмите фото или киньте ссылку в Telegram.';
+          return;
+        }
+
+        statusEl.textContent = 'Передаём сигнал...';
+        const formData = new FormData(signalForm);
+        formData.append('_template', 'table');
+        formData.append('_captcha', 'false');
+
+        try {
+          const res = await fetch('https://formsubmit.co/ajax/mormojazz@gmail.com', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await res.json();
+          if (res.ok && data.success !== 'false') {
+            statusEl.textContent = 'Сигнал доставлен в штаб ✓';
+            signalForm.reset();
+            if (fileNameEl) fileNameEl.textContent = 'файл не выбран';
+          } else {
+            statusEl.textContent = 'Не удалось отправить. Проверьте активацию ящика или напишите в Telegram.';
+          }
+        } catch {
+          statusEl.textContent = 'Ошибка сети. Попробуйте ещё раз позже.';
+        }
+      });
     })();
   </script>
 </body>
