@@ -870,6 +870,263 @@
       object-fit: cover;
       display: block;
     }
+
+    /* Прогрессивный UI для графика «Сезонная активность рыбы» */
+    .season-ui-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .season-view-switch {
+      display: inline-flex;
+      background: rgba(7, 11, 18, 0.72);
+      border: 1px solid rgba(72, 190, 214, 0.25);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .season-view-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .season-view-btn.active {
+      background: rgba(72, 190, 214, 0.2);
+      color: var(--ice);
+    }
+
+    .season-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .fish-chip {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 11, 18, 0.65);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .fish-chip:hover {
+      border-color: var(--chip-color, var(--ice));
+      transform: translateY(-1px);
+    }
+
+    .fish-chip.active {
+      border-color: var(--chip-color, var(--ice));
+      background: rgba(13, 21, 34, 0.95);
+      box-shadow: 0 0 14px -4px var(--chip-color, var(--ice));
+    }
+
+    .fish-chip.dimmed {
+      opacity: 0.42;
+      filter: grayscale(0.4);
+    }
+
+    .fish-chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--chip-color, var(--ice));
+      box-shadow: 0 0 8px var(--chip-color, var(--ice));
+    }
+
+    .fish-chip-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .fish-chip.active .fish-chip-val {
+      color: #fff;
+    }
+
+    .season-all-btn {
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(72, 190, 214, 0.4);
+      background: transparent;
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .season-all-btn:hover {
+      background: rgba(72, 190, 214, 0.14);
+    }
+
+    .season-timeline {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .month-pill {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 11, 18, 0.55);
+      color: #94a3b8;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .month-pill.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: var(--amber);
+    }
+
+    /* Тепловая матрица */
+    .season-matrix {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      height: 270px;
+      justify-content: center;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 74px repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .matrix-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .matrix-cell {
+      border-radius: 9px;
+      padding: 10px 4px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .matrix-cell:hover,
+    .matrix-cell.selected {
+      transform: scale(1.05);
+      border-color: #fff;
+    }
+
+    .matrix-head {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* Прогрессивный UI для графика дневной активности */
+    .day-timeline {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .day-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(7, 11, 18, 0.65);
+      border: 1px solid rgba(72, 190, 214, 0.2);
+      font-size: 12px;
+    }
+
+    .day-bars-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      height: 270px;
+      justify-content: center;
+    }
+
+    .day-bar-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .day-bar-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .day-bar-row.active .day-bar-time {
+      color: var(--amber);
+    }
+
+    .day-bar-track {
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .day-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, box-shadow 0.25s ease;
+    }
+
+    .day-bar-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -894,7 +1151,32 @@
         <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.24" />
         <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
       </radialGradient>
+      <linearGradient id="horizonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#0d1b2a" stop-opacity="0" />
+        <stop offset="25%" stop-color="#13293d" stop-opacity="0.42" />
+        <stop offset="75%" stop-color="#13293d" stop-opacity="0.42" />
+        <stop offset="100%" stop-color="#0d1b2a" stop-opacity="0" />
+      </linearGradient>
     </defs>
+
+    <!-- Редкие силуэты камыша и далёкого берега на горизонте (лёгкий параллакс) -->
+    <g id="horizon-silhouettes" opacity="0.28">
+      <path d="M0 780 Q 260 755 520 772 T 1060 760 T 1440 778 L 1440 900 L 0 900 Z" fill="url(#horizonGrad)" />
+      <g stroke="#254e68" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.65">
+        <path d="M320 768 Q 315 732 310 704" />
+        <path d="M332 770 Q 338 738 344 714" />
+        <path d="M1110 762 Q 1104 726 1098 698" />
+        <path d="M1124 764 Q 1130 734 1136 710" />
+      </g>
+    </g>
+
+    <!-- Блики и «звёздочки» на льду / снегу -->
+    <g id="ice-sparkles" opacity="0">
+      <path class="ice-spark" data-base-x="360" data-base-y="745" d="M-8 0 L8 0 M0 -8 L0 8" stroke="#e0f7ff" stroke-width="1.5" stroke-linecap="round" />
+      <path class="ice-spark" data-base-x="680" data-base-y="790" d="M-6 0 L6 0 M0 -6 L0 6" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round" />
+      <path class="ice-spark" data-base-x="960" data-base-y="730" d="M-7 0 L7 0 M0 -7 L0 7" stroke="#c8f0ff" stroke-width="1.4" stroke-linecap="round" />
+      <path class="ice-spark" data-base-x="1190" data-base-y="815" d="M-5 0 L5 0 M0 -5 L0 5" stroke="#fde68a" stroke-width="1.2" stroke-linecap="round" />
+    </g>
 
     <!-- Далёкий фонарь на берегу (scale(1), появляется в паре с рыбаком в перспективе) -->
     <g id="shore-lantern" transform="translate(195, 735) scale(1)" opacity="0">
@@ -1204,17 +1486,49 @@
         </div>
 
         <div class="grid-2">
-          <div class="glass-card">
-            <h3 style="margin: 0 0 14px; font-size: 16px;">Сезонная активность рыбы</h3>
-            <div class="chart-box">
+          <div class="glass-card" id="season-card">
+            <div class="season-ui-head">
+              <div>
+                <h3 style="margin: 0; font-size: 16px;">Сезонная активность рыбы</h3>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Клик — вкл/выкл • Двойной клик — Соло</div>
+              </div>
+              <div class="season-view-switch" role="tablist" aria-label="Вид графика">
+                <button type="button" class="season-view-btn active" data-view="lines">Линии</button>
+                <button type="button" class="season-view-btn" data-view="matrix">Матрица</button>
+              </div>
+            </div>
+
+            <div class="season-chips" id="season-chips"></div>
+
+            <div class="chart-box" id="season-lines-wrap">
               <canvas id="seasonChart"></canvas>
             </div>
+
+            <div class="season-matrix" id="season-matrix"></div>
+
+            <div class="season-timeline" id="season-timeline"></div>
           </div>
-          <div class="glass-card">
-            <h3 style="margin: 0 0 14px; font-size: 16px;">Интенсивность клёва в течение дня</h3>
-            <div class="chart-box">
+          <div class="glass-card" id="day-card">
+            <div class="season-ui-head">
+              <div>
+                <h3 style="margin: 0; font-size: 16px;">Интенсивность клёва в течение дня</h3>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Выбери час — увидишь пик активности</div>
+              </div>
+              <div class="season-view-switch" role="tablist" aria-label="Вид дневного графика">
+                <button type="button" class="season-view-btn active" data-day-view="chart">График</button>
+                <button type="button" class="season-view-btn" data-day-view="bars">Шкала</button>
+              </div>
+            </div>
+
+            <div class="day-status-bar" id="day-status-bar"></div>
+
+            <div class="chart-box" id="day-chart-wrap">
               <canvas id="dayChart"></canvas>
             </div>
+
+            <div class="day-bars-view" id="day-bars-view"></div>
+
+            <div class="day-timeline" id="day-timeline"></div>
           </div>
         </div>
       </div>
@@ -1549,6 +1863,33 @@
         });
       }
 
+      // Случайное обновление плотности стаи и режима эхолота при каждом появлении секции в зоне видимости
+      const sonarSection = document.getElementById('sonar');
+      if (sonarSection && 'IntersectionObserver' in window) {
+        let wasVisible = false;
+        const sonarObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !wasVisible) {
+              wasVisible = true;
+              const randomFish = Math.floor(Math.random() * 10) + 1;
+              fishSlider.value = String(randomFish);
+              document.getElementById('sonar-fish-val').textContent =
+                randomFish <= 3 ? 'Малая' : randomFish <= 7 ? 'Средняя' : 'Высокая';
+
+              if (modeSlider) {
+                const randomMode = Math.floor(Math.random() * 3) + 1;
+                modeSlider.value = String(randomMode);
+                document.getElementById('sonar-mode-val').textContent =
+                  modeNames[randomMode] || '1. СТАНДАРТНЫЙ';
+              }
+            } else if (!entry.isIntersecting) {
+              wasVisible = false;
+            }
+          });
+        }, { threshold: 0.25 });
+        sonarObserver.observe(sonarSection);
+      }
+
       function drawFishIcon(ctx, x, y, size, color) {
         ctx.save();
         ctx.translate(x, y);
@@ -1769,30 +2110,297 @@
     // 6. Графики Chart.js
     try {
       if (typeof Chart !== 'undefined') {
-        new Chart(document.getElementById('seasonChart'), {
+        const seasonMonths = ['Ноя', 'Дек', 'Янв', 'Фев', 'Мар'];
+        const seasonSeries = [
+          { id: 'perch',  label: 'Окунь',  color: '#48bed6', rgba: 'rgba(72,190,214,0.18)', data: [80, 95, 45, 50, 90], active: true },
+          { id: 'roach',  label: 'Плотва', color: '#f59e0b', rgba: 'rgba(245,158,11,0.14)', data: [55, 70, 60, 75, 95], active: true },
+          { id: 'pike',   label: 'Щука',   color: '#34d399', rgba: 'rgba(52,211,153,0.12)', data: [75, 85, 40, 55, 80], active: true },
+          { id: 'bream',  label: 'Лещ',    color: '#c084fc', rgba: 'rgba(192,132,252,0.12)', data: [45, 65, 50, 70, 85], active: true },
+        ];
+        let activeMonthIdx = 1; // по умолчанию Декабрь
+
+        const seasonVerticalLinePlugin = {
+          id: 'seasonVerticalLine',
+          afterDatasetsDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.x) return;
+            const x = scales.x.getPixelForValue(activeMonthIdx);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(x, chartArea.top);
+            ctx.lineTo(x, chartArea.bottom);
+            ctx.stroke();
+            ctx.restore();
+          },
+        };
+
+        const seasonChart = new Chart(document.getElementById('seasonChart'), {
           type: 'line',
           data: {
-            labels: ['Ноя', 'Дек', 'Янв', 'Фев', 'Мар'],
-            datasets: [
-              { label: 'Окунь', data: [80, 95, 45, 50, 90], borderColor: '#48bed6', backgroundColor: 'rgba(72,190,214,0.15)', tension: 0.4, fill: true },
-              { label: 'Плотва', data: [55, 70, 60, 75, 95], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', tension: 0.4, fill: true },
-              { label: 'Щука', data: [75, 85, 40, 55, 80], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', tension: 0.4, fill: false },
-              { label: 'Лещ', data: [45, 65, 50, 70, 85], borderColor: '#c084fc', backgroundColor: 'rgba(192,132,252,0.1)', tension: 0.4, fill: false },
-            ],
+            labels: seasonMonths,
+            datasets: seasonSeries.map(s => ({
+              label: s.label,
+              data: s.data,
+              borderColor: s.color,
+              backgroundColor: s.rgba,
+              borderWidth: 2.5,
+              tension: 0.42,
+              fill: true,
+              pointRadius: (ctx) => ctx.dataIndex === activeMonthIdx ? 6 : 3,
+              pointHoverRadius: 7,
+              pointBackgroundColor: s.color,
+              pointBorderColor: '#070b12',
+              pointBorderWidth: 2,
+            })),
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(7, 11, 18, 0.94)',
+                borderColor: 'rgba(72, 190, 214, 0.45)',
+                borderWidth: 1,
+                titleColor: '#f59e0b',
+                bodyColor: '#f1f5f9',
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y}%`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+              y: { min: 20, max: 105, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(72,190,214,0.08)' } },
+            },
+          },
+          plugins: [seasonVerticalLinePlugin],
         });
 
-        new Chart(document.getElementById('dayChart'), {
+        const chipsWrap = document.getElementById('season-chips');
+        const timelineWrap = document.getElementById('season-timeline');
+        const matrixWrap = document.getElementById('season-matrix');
+        const linesWrap = document.getElementById('season-lines-wrap');
+
+        function syncSeasonUI() {
+          // Обновление датасетов (приглушение вместо резкого исчезновения)
+          seasonSeries.forEach((s, idx) => {
+            const ds = seasonChart.data.datasets[idx];
+            ds.hidden = false;
+            ds.borderColor = s.active ? s.color : 'rgba(148, 163, 184, 0.22)';
+            ds.backgroundColor = s.active ? s.rgba : 'rgba(148, 163, 184, 0.02)';
+            ds.borderWidth = s.active ? 2.8 : 1.2;
+            ds.pointRadius = (ctx) => (s.active && ctx.dataIndex === activeMonthIdx) ? 6.5 : (s.active ? 3 : 0);
+          });
+          seasonChart.update();
+
+          // Чипы с текущим значением для выбранного месяца
+          chipsWrap.innerHTML = seasonSeries.map((s, idx) => {
+            const val = s.data[activeMonthIdx];
+            return `<button type="button" class="fish-chip ${s.active ? 'active' : 'dimmed'}" style="--chip-color:${s.color}" data-idx="${idx}" title="Клик — вкл/выкл, двойной клик — Соло">
+              <span class="fish-chip-dot"></span>
+              <span>${s.label}</span>
+              <span class="fish-chip-val">${val}%</span>
+            </button>`;
+          }).join('') + (seasonSeries.some(s => !s.active) ? '<button type="button" class="season-all-btn" id="season-all-btn">Все</button>' : '');
+
+          chipsWrap.querySelectorAll('.fish-chip').forEach(btn => {
+            const idx = Number(btn.dataset.idx);
+            let clickTimer = null;
+            btn.addEventListener('click', () => {
+              if (clickTimer) {
+                clearTimeout(clickTimer);
+                clickTimer = null;
+                // Двойной клик: режим «Соло»
+                seasonSeries.forEach((s, i) => { s.active = (i === idx); });
+                syncSeasonUI();
+                return;
+              }
+              clickTimer = setTimeout(() => {
+                clickTimer = null;
+                seasonSeries[idx].active = !seasonSeries[idx].active;
+                if (!seasonSeries.some(s => s.active)) seasonSeries.forEach(s => { s.active = true; });
+                syncSeasonUI();
+              }, 220);
+            });
+          });
+          const allBtn = document.getElementById('season-all-btn');
+          if (allBtn) {
+            allBtn.addEventListener('click', () => {
+              seasonSeries.forEach(s => { s.active = true; });
+              syncSeasonUI();
+            });
+          }
+
+          // Таймлайн месяцев
+          timelineWrap.innerHTML = seasonMonths.map((m, idx) =>
+            `<button type="button" class="month-pill ${idx === activeMonthIdx ? 'active' : ''}" data-month="${idx}">${m}</button>`
+          ).join('');
+          timelineWrap.querySelectorAll('.month-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+              activeMonthIdx = Number(pill.dataset.month);
+              syncSeasonUI();
+            });
+          });
+
+          // Тепловая матрица
+          matrixWrap.innerHTML = `
+            <div class="matrix-row">
+              <div></div>
+              ${seasonMonths.map((m, i) => `<div class="matrix-head" style="${i === activeMonthIdx ? 'color:var(--amber)' : ''}">${m}</div>`).join('')}
+            </div>
+            ${seasonSeries.map(s => `
+              <div class="matrix-row" style="opacity:${s.active ? 1 : 0.3}">
+                <div class="matrix-label"><span class="fish-chip-dot" style="--chip-color:${s.color}"></span>${s.label}</div>
+                ${s.data.map((v, mIdx) => {
+                  const alpha = (0.14 + (v / 100) * 0.68).toFixed(2);
+                  return `<div class="matrix-cell ${mIdx === activeMonthIdx ? 'selected' : ''}" data-month="${mIdx}" style="background:${s.color}; opacity:${alpha}">${v}%</div>`;
+                }).join('')}
+              </div>
+            `).join('')}
+          `;
+          matrixWrap.querySelectorAll('.matrix-cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+              activeMonthIdx = Number(cell.dataset.month);
+              syncSeasonUI();
+            });
+          });
+        }
+
+        // Переключатель вида Линии / Матрица
+        document.querySelectorAll('.season-view-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.season-view-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const isMatrix = btn.dataset.view === 'matrix';
+            linesWrap.style.display = isMatrix ? 'none' : 'block';
+            matrixWrap.style.display = isMatrix ? 'flex' : 'none';
+          });
+        });
+
+        syncSeasonUI();
+
+        const dayHours = ['07:00', '09:00', '11:00', '13:00', '15:00', '17:00'];
+        const dayValues = [65, 95, 75, 40, 60, 80];
+        const dayNotes = [
+          'Рассветный выход окуня',
+          'Утренний пик — максимум поклёвок',
+          'Устойчивый клёв на бровках',
+          'Обеденное затишье — выручит безмотылка',
+          'Постепенный разгон к вечеру',
+          'Вечерний выход перед сумерками',
+        ];
+        let activeHourIdx = 1; // по умолчанию 09:00
+
+        const dayChart = new Chart(document.getElementById('dayChart'), {
           type: 'bar',
           data: {
-            labels: ['07:00', '09:00', '11:00', '13:00', '15:00', '17:00'],
+            labels: dayHours,
             datasets: [
-              { label: 'Активность клёва (%)', data: [65, 95, 75, 40, 60, 80], backgroundColor: 'rgba(72,190,214,0.7)', borderRadius: 8 },
+              {
+                label: 'Активность клёва (%)',
+                data: dayValues,
+                backgroundColor: dayValues.map((_, i) => i === activeHourIdx ? 'rgba(245,158,11,0.9)' : 'rgba(72,190,214,0.45)'),
+                borderColor: dayValues.map((_, i) => i === activeHourIdx ? '#f59e0b' : 'rgba(72,190,214,0.75)'),
+                borderWidth: 1.5,
+                borderRadius: 10,
+              },
             ],
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' }, max: 100 } } },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements && elements.length) {
+                activeHourIdx = elements[0].index;
+                syncDayUI();
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(7, 11, 18, 0.94)',
+                borderColor: 'rgba(245, 158, 11, 0.45)',
+                borderWidth: 1,
+                titleColor: '#f59e0b',
+                bodyColor: '#f1f5f9',
+                callbacks: {
+                  label: (ctx) => ` Активность: ${ctx.parsed.y}%`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+              y: { min: 0, max: 105, ticks: { color: '#94a3b8', callback: (v) => v + '%' }, grid: { color: 'rgba(72,190,214,0.08)' } },
+            },
+          },
         });
+
+        const dayStatusBar = document.getElementById('day-status-bar');
+        const dayTimeline = document.getElementById('day-timeline');
+        const dayBarsView = document.getElementById('day-bars-view');
+        const dayChartWrap = document.getElementById('day-chart-wrap');
+
+        function syncDayUI() {
+          const ds = dayChart.data.datasets[0];
+          ds.backgroundColor = dayValues.map((_, i) => i === activeHourIdx ? 'rgba(245,158,11,0.9)' : 'rgba(72,190,214,0.42)');
+          ds.borderColor = dayValues.map((_, i) => i === activeHourIdx ? '#f59e0b' : 'rgba(72,190,214,0.75)');
+          dayChart.update();
+
+          const val = dayValues[activeHourIdx];
+          dayStatusBar.innerHTML = `
+            <span style="color:#e2e8f0;"><strong style="color:var(--amber);" class="mono">${dayHours[activeHourIdx]}</strong> • ${dayNotes[activeHourIdx]}</span>
+            <span class="mono" style="color:var(--ice); font-weight:700;">${val}%</span>
+          `;
+
+          dayTimeline.innerHTML = dayHours.map((h, i) =>
+            `<button type="button" class="month-pill ${i === activeHourIdx ? 'active' : ''}" data-hour="${i}">${h}</button>`
+          ).join('');
+          dayTimeline.querySelectorAll('.month-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+              activeHourIdx = Number(pill.dataset.hour);
+              syncDayUI();
+            });
+          });
+
+          dayBarsView.innerHTML = dayHours.map((h, i) => {
+            const isSel = i === activeHourIdx;
+            const bg = isSel ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' : 'linear-gradient(90deg, #2596b0, #48bed6)';
+            const shadow = isSel ? '0 0 12px rgba(245,158,11,0.55)' : 'none';
+            return `
+              <div class="day-bar-row ${isSel ? 'active' : ''}" data-hour="${i}">
+                <div class="day-bar-time">${h}</div>
+                <div class="day-bar-track">
+                  <div class="day-bar-fill" style="width:${dayValues[i]}%; background:${bg}; box-shadow:${shadow};"></div>
+                </div>
+                <div class="day-bar-val" style="color:${isSel ? 'var(--amber)' : '#fff'}">${dayValues[i]}%</div>
+              </div>
+            `;
+          }).join('');
+          dayBarsView.querySelectorAll('.day-bar-row').forEach(row => {
+            row.addEventListener('click', () => {
+              activeHourIdx = Number(row.dataset.hour);
+              syncDayUI();
+            });
+          });
+        }
+
+        document.querySelectorAll('[data-day-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-day-view]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const isBars = btn.dataset.dayView === 'bars';
+            dayChartWrap.style.display = isBars ? 'none' : 'block';
+            dayBarsView.style.display = isBars ? 'flex' : 'none';
+          });
+        });
+
+        syncDayUI();
       }
     } catch (e) {}
 
@@ -2009,7 +2617,60 @@
         birdBaseY = 140 + Math.random() * 210;
       }
 
+      // Эффект мерцания перегорающей лампочки (Flicker)
+      function bulbFlicker(t, now, strength) {
+        const edgeBoost =
+          t < 0.14 ? (0.14 - t) / 0.14 :
+          t > 0.84 ? (t - 0.84) / 0.16 : 0.18;
+
+        const wave =
+          Math.sin(now * 0.037) * 0.45 +
+          Math.sin(now * 0.091 + 1.7) * 0.35 +
+          Math.cos(now * 0.173) * 0.2;
+
+        const dropout = Math.sin(now * 0.019) * Math.sin(now * 0.073) < -0.58
+          ? (1 - 0.82 * Math.min(1, strength))
+          : 1;
+        const raw = 0.72 + wave * 0.28 * strength * Math.min(1.2, edgeBoost * 1.45);
+        return Math.max(0.05, Math.min(1.15, raw * dropout));
+      }
+
+      const horizonGroup = document.getElementById('horizon-silhouettes');
+      const sparklesGroup = document.getElementById('ice-sparkles');
+      const sparkEls = sparklesGroup ? Array.from(sparklesGroup.querySelectorAll('.ice-spark')) : [];
+
+      let tabHiddenAt = 0;
+
+      function syncHorizonParallax() {
+        if (!horizonGroup) return;
+        const y = window.scrollY || window.pageYOffset || 0;
+        const shiftY = Math.max(-28, Math.min(28, (y % 400) * -0.05));
+        horizonGroup.setAttribute('transform', `translate(0, ${shiftY.toFixed(1)})`);
+      }
+      window.addEventListener('scroll', syncHorizonParallax, { passive: true });
+      syncHorizonParallax();
+
+      // Пауза и сдвиг таймеров при потере фокуса вкладки, чтобы не было «залпа» анимаций
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          tabHiddenAt = performance.now();
+          if (lanternGroup) lanternGroup.setAttribute('opacity', '0');
+          if (sparklesGroup) sparklesGroup.setAttribute('opacity', '0');
+        } else if (tabHiddenAt) {
+          const delta = performance.now() - tabHiddenAt;
+          if (gustActive) gustStart += delta;
+          if (anglerActive) anglerStart += delta;
+          if (birdActive) birdStart += delta;
+          tabHiddenAt = 0;
+        }
+      });
+
       function tick(now) {
+        if (document.hidden) {
+          requestAnimationFrame(tick);
+          return;
+        }
+
         // Порыв ветра
         if (gustActive) {
           const t = (now - gustStart) / 3200;
@@ -2024,24 +2685,6 @@
           }
         }
 
-        // Эффект мерцания перегорающей лампочки (Flicker)
-        function bulbFlicker(t, now, strength) {
-          const edgeBoost =
-            t < 0.14 ? (0.14 - t) / 0.14 :
-            t > 0.84 ? (t - 0.84) / 0.16 : 0.18;
-
-          const wave =
-            Math.sin(now * 0.037) * 0.45 +
-            Math.sin(now * 0.091 + 1.7) * 0.35 +
-            Math.cos(now * 0.173) * 0.2;
-
-          const dropout = Math.sin(now * 0.019) * Math.sin(now * 0.073) < -0.58
-            ? (1 - 0.82 * Math.min(1, strength))
-            : 1;
-          const raw = 0.72 + wave * 0.28 * strength * Math.min(1.2, edgeBoost * 1.45);
-          return Math.max(0.05, Math.min(1.15, raw * dropout));
-        }
-
         // Сидящий рыболов Ribak.svg + далёкий фонарь в паре (10 сек, разные точки в перспективе)
         if (anglerActive) {
           const t = (now - anglerStart) / 10000;
@@ -2049,6 +2692,7 @@
             anglerActive = false;
             anglerGroup.setAttribute('opacity', '0');
             if (lanternGroup) lanternGroup.setAttribute('opacity', '0');
+            if (sparklesGroup) sparklesGroup.setAttribute('opacity', '0');
           } else {
             const fadeIn = Math.min(1, t / 0.08);
             const fadeOut = Math.min(1, (1 - t) / 0.12);
@@ -2056,7 +2700,7 @@
             const driftY = Math.sin(now * 0.0018) * 2.5;
 
             const flickerStrength = 1.3;
-            const anglerFlickerMix = 0.8;
+            const anglerFlickerMix = 0.2;
             const flicker = bulbFlicker(t, now, flickerStrength);
 
             const sy = currentPair.scaleY || 0.52;
@@ -2068,11 +2712,31 @@
             anglerGroup.setAttribute('transform', `translate(${currentPair.anglerX}, ${(currentPair.anglerY + driftY).toFixed(1)}) scale(${currentPair.scaleX}, ${sy})`);
 
             if (lanternGroup) {
-              const lanternAlpha = Math.min(1, env * 0.58 * flicker * 1.35);
+              // Короткая «искра» контакта в первые ~450 мс включения
+              const sparkPulse = t < 0.045
+                ? (Math.sin(now * 0.085) > 0.35 ? 0.45 : -0.18)
+                : 0;
+              const sparkScale = ls * (1 + Math.max(0, sparkPulse) * 0.35);
+              const lanternAlpha = Math.max(0, Math.min(1, env * 0.58 * flicker * 1.35 + sparkPulse));
               lanternGroup.setAttribute('opacity', lanternAlpha.toFixed(3));
-              lanternGroup.setAttribute('transform', `translate(${currentPair.lanternX}, ${currentPair.lanternY}) scale(${ls})`);
+              lanternGroup.setAttribute('transform', `translate(${currentPair.lanternX}, ${currentPair.lanternY}) scale(${sparkScale.toFixed(3)})`);
+            }
+
+            if (sparklesGroup && sparkEls.length) {
+              const sparkleEnv = env * Math.max(0, flicker - 0.35);
+              sparklesGroup.setAttribute('opacity', Math.min(0.85, sparkleEnv * 0.9).toFixed(3));
+              sparkEls.forEach((el, idx) => {
+                const bx = Number(el.dataset.baseX || 0);
+                const by = Number(el.dataset.baseY || 0);
+                const phase = Math.sin(now * 0.006 + idx * 1.9);
+                const s = Math.max(0.2, 0.5 + phase * 0.65);
+                const rot = (idx % 2 === 0 ? 1 : -1) * 18 * phase;
+                el.setAttribute('transform', `translate(${bx}, ${by}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(2)})`);
+              });
             }
           }
+        } else if (sparklesGroup) {
+          sparklesGroup.setAttribute('opacity', '0');
         }
 
         // Редкий пролёт птицы
@@ -2110,13 +2774,13 @@
       });
 
       setTimeout(triggerGust, 1200);
-      setInterval(() => { if (Math.random() < 0.85) triggerGust(); }, 14000);
+      setInterval(() => { if (!document.hidden && Math.random() < 0.85) triggerGust(); }, 14000);
 
       setTimeout(triggerAngler, 1800);
-      setInterval(() => { if (Math.random() < 0.9) triggerAngler(); }, 14000);
+      setInterval(() => { if (!document.hidden && Math.random() < 0.9) triggerAngler(); }, 14000);
 
       setTimeout(triggerBird, 6000);
-      setInterval(() => { if (Math.random() < 0.75) triggerBird(); }, 32000);
+      setInterval(() => { if (!document.hidden && Math.random() < 0.75) triggerBird(); }, 32000);
 
       requestAnimationFrame(tick);
     })();
